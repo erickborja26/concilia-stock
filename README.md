@@ -21,6 +21,10 @@ Los motores y sus licencias se distribuyen en el mismo sitio. El código se proc
 
 **[Ejemplo reproducible en Python](https://erickborja26.github.io/concilia-stock/?ejemplo=informe.py).** La propuesta retira un prefijo de cadena innecesario y un punto y coma. El nombre sin definir queda marcado con F821 para revisión. El inventario Java es otro ejemplo editable. El artículo distingue sus resultados históricos con SonarQube de los motores que utiliza hoy la página.
 
+## Distribución local con SonarQube
+
+**[Descargar el ZIP completo](https://github.com/erickborja26/concilia-stock/archive/refs/heads/main.zip)**. Extráelo y abre una terminal en la carpeta que contiene `docs` y `local`. El editor ya está compilado. Para el análisis de proyectos con SonarQube usa Python 3.9+, Docker con Compose v2 y la [guía de inicio](local/LEEME.md). Incluye el ejemplo Java/Python, el comando para analizar otra carpeta y el informe del Quality Gate. El [artículo](https://erickborja26.github.io/concilia-stock/articulo.html) explica el diseño, los resultados medidos y las limitaciones.
+
 ## Consola y desarrollo
 
 Con Node.js 20 o posterior:

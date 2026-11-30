@@ -1,0 +1,215 @@
+.revista {
+  max-width: 860px;
+  padding-block: 45px 64px;
+}
+.portada {
+  border-bottom: 1px solid var(--borde);
+  padding-bottom: 20px;
+}
+.revista .tipo,
+.revista .firma,
+.revista .claves,
+.revista .indice {
+  font-family: "DM Sans", system-ui, sans-serif;
+}
+.revista .tipo {
+  font-weight: 650;
+  color: var(--verde);
+  font-size: 0.9rem;
+  margin: 0 0 15px;
+}
+.revista .portada h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.07;
+  font-size: clamp(2.5rem, 6vw, 4.7rem);
+  max-width: 19ch;
+}
+.revista .bajada {
+  font-size: 1.18rem;
+  line-height: 1.55;
+  margin-top: 18px;
+  max-width: 65ch;
+}
+.firma {
+  font-size: 0.88rem;
+  color: var(--gris);
+}
+.firma span {
+  margin: 0 6px;
+}
+.revista p,
+.revista .pasos {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.1rem;
+  line-height: 1.68;
+}
+.revista .resumen {
+  margin: 24px 0 18px;
+  padding: 17px 22px;
+  background: #eaf0e5;
+  border-left: 3px solid #628350;
+}
+.revista .resumen h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.revista .resumen p {
+  margin: 8px 0;
+  font-size: 1.02rem;
+  line-height: 1.6;
+}
+.revista .claves {
+  font-size: 0.85rem !important;
+}
+.indice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 20px;
+  padding: 12px 0;
+  border-block: 1px solid var(--borde);
+  font-size: 0.85rem;
+}
+.revista section[id],
+.referencias li {
+  scroll-margin-top: 24px;
+}
+.revista :is(p, li, td) a[href^="#r"] {
+  white-space: nowrap;
+  color: var(--verde);
+  font-family: "DM Sans", system-ui, sans-serif;
+  font-size: 0.84em;
+}
+.revista .total {
+  background: #eaf0e5;
+}
+.revista .acciones {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font:
+    600 0.92rem "DM Sans",
+    system-ui,
+    sans-serif;
+}
+.pasos li {
+  margin-bottom: 15px;
+}
+.referencias {
+  padding-left: 25px;
+}
+.referencias li {
+  padding-left: 4px;
+  margin-bottom: 8px;
+  font-size: 0.92rem;
+}
+.revista pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 580px) {
+  .revista {
+    padding-top: 25px;
+  }
+  .revista .resumen {
+    padding: 13px;
+  }
+  .revista p,
+  .revista .pasos {
+    font-size: 1rem;
+  }
+  .revista table {
+    table-layout: auto;
+  }
+}
+@media print {
+  header,
+  footer,
+  .indice,
+  .salto,
+  .portada .acciones {
+    display: none;
+  }
+  .revista {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .revista h2,
+  .revista h3,
+  caption {
+    break-after: avoid;
+  }
+  .revista tr,
+  .revista details,
+  .comparacion {
+    break-inside: avoid;
+  }
+  .revista .portada h1 {
+    font-size: 32pt;
+  }
+  .revista p,
+  .revista li {
+    font-size: 10.5pt;
+  }
+  .revista a {
+    color: inherit;
+  }
+}
+@media print {
+  body {
+    background: white;
+    color: #172421;
+  }
+  .revista h2 {
+    margin-top: 16pt;
+    font-size: 15pt;
+  }
+  .revista h3 {
+    margin: 11pt 0 4pt;
+    font-size: 12pt;
+  }
+  .revista p,
+  .revista .pasos {
+    font-size: 10.5pt;
+    line-height: 1.48;
+  }
+  .revista .resumen {
+    margin: 13pt 0;
+    padding: 9pt 13pt;
+  }
+  .revista .resumen p {
+    font-size: 10.5pt;
+    line-height: 1.48;
+  }
+  .revista table {
+    font-size: 8.7pt;
+  }
+  .revista td,
+  .revista th {
+    padding: 5pt;
+  }
+  .revista .referencias li {
+    font-size: 9.3pt;
+    line-height: 1.38;
+  }
+  .revista #local .acciones {
+    margin: 6pt 0;
+    font-size: 9pt;
+  }
+  .revista #local .art-cta {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    text-decoration: underline;
+  }
+  .revista pre {
+    font-size: 8.3pt;
+    background: #ecf0eb;
+    color: #172421;
+    padding: 8pt;
+  }
+}

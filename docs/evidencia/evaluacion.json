@@ -1,0 +1,193 @@
+[
+  {
+    "grupo": "ejemplos",
+    "ruta": "calificaciones.js",
+    "sha256": "384cfd97cbbaf8e61bd79eae5b0faa6ecead1dedabd01a7bd1888948a8113f91",
+    "iniciales": [
+      "lint/correctness/noUnusedVariables",
+      "lint/complexity/noUselessTernary",
+      "lint/suspicious/noDoubleEquals"
+    ],
+    "pendientes": [
+      "lint/suspicious/noDoubleEquals"
+    ],
+    "estado": "analizado",
+    "modificado": true,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "ejemplos",
+    "ruta": "agenda.py",
+    "sha256": "6c8128d89aa0a9c77054289270fbcd552ebaf5776d4349e459903d5300ac07c2",
+    "iniciales": [
+      "SIM210",
+      "B006"
+    ],
+    "pendientes": [
+      "B006"
+    ],
+    "estado": "analizado",
+    "modificado": true,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "ejemplos",
+    "ruta": "Tarifa.java",
+    "sha256": "7b1b44702b781131c44e4addd7fe215d7a499fc0573ab262c7f3f55cd35fc621",
+    "iniciales": [
+      "CAL-02",
+      "CAL-01"
+    ],
+    "pendientes": [],
+    "estado": "analizado",
+    "modificado": true,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "ejemplos",
+    "ruta": "preferencias.json",
+    "sha256": "c48b6ff6c9d823e04dac6c5045f588a61f47963db5a4a8a5b405ffc9c94e5d75",
+    "iniciales": [
+      "ERR-02"
+    ],
+    "pendientes": [
+      "ERR-02"
+    ],
+    "estado": "analizado",
+    "modificado": true,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "ejemplos",
+    "ruta": "Inventario.java",
+    "sha256": "0093307575c1b1c71c93780dfb79affa1a6b529ecd7d35af5a921c7ce3d239f3",
+    "iniciales": [
+      "CAL-02",
+      "CAL-01"
+    ],
+    "pendientes": [],
+    "estado": "analizado",
+    "modificado": true,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "ejemplos",
+    "ruta": "informe.py",
+    "sha256": "bbb366faebf89205f720e950c4bc58b5e5ea54d020fcaaf4a571ba5c3a954228",
+    "iniciales": [
+      "F541",
+      "E703",
+      "F821"
+    ],
+    "pendientes": [
+      "F821"
+    ],
+    "estado": "analizado",
+    "modificado": true,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "implementación",
+    "ruta": "docs/app.mjs",
+    "sha256": "084174cf78e72f46944deee617e6f016054d3ab10707013e6d84c20c38e8ea1b",
+    "iniciales": [
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/suspicious/noControlCharactersInRegex"
+    ],
+    "pendientes": [
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/suspicious/noControlCharactersInRegex"
+    ],
+    "estado": "analizado",
+    "modificado": false,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "implementación",
+    "ruta": "docs/worker.mjs",
+    "sha256": "c151098846ab979506a55eafbd1b7bca186f516f17cfe2caebedd2220f04f446",
+    "iniciales": [],
+    "pendientes": [],
+    "estado": "analizado",
+    "modificado": false,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "implementación",
+    "ruta": "scripts/analizar.mjs",
+    "sha256": "50b77db602b3e002fedb436dce23cac583741b95a727aac72da7df02ab0fae55",
+    "iniciales": [
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate"
+    ],
+    "pendientes": [
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/suspicious/noControlCharactersInRegex",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate"
+    ],
+    "estado": "analizado",
+    "modificado": false,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  },
+  {
+    "grupo": "implementación",
+    "ruta": "scripts/compilar.mjs",
+    "sha256": "938c4886967fbcb9a58261cda42132f6a4b7c12411cc7ac38b1cfd702caf897b",
+    "iniciales": [
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate"
+    ],
+    "pendientes": [
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate",
+      "lint/style/useTemplate"
+    ],
+    "estado": "analizado",
+    "modificado": false,
+    "parche_reproduce_propuesta": true,
+    "estable_en_segunda_pasada": true
+  }
+]

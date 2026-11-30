@@ -3,15 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="author" content="Proyecto Código Claro" />
+    <meta name="theme-color" content="#1e3130" />
     <meta
       name="description"
-      content="Arquitectura, reglas y resultados de Código Claro, un analizador de código que ejecuta Biome, Ruff y herramientas Java en el navegador."
+      content="Estudio técnico de la corrección estática en Código Claro, con una evaluación reproducible de diez archivos, amenazas a la validez y un flujo local con SonarQube."
     />
     <title>
-      Cómo Código Claro analiza y corrige código · Artículo del proyecto
+      Código Claro: evaluación de correcciones estáticas en el navegador ·
+      Artículo técnico
     </title>
     <link rel="icon" href="icono.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="estilos.css" />
+    <link rel="stylesheet" href="revista.css" />
   </head>
   <body>
     <a class="salto" href="#contenido">Saltar al artículo</a>
@@ -29,327 +33,635 @@
         </nav>
       </div>
     </header>
-    <main class="envoltura articulo" id="contenido">
+    <main id="contenido" class="envoltura articulo revista">
       <article>
-        <h1>Cómo Código Claro revisa y corrige código en el navegador</h1>
-        <p class="bajada">
-          Un nombre sin definir y un punto y coma innecesario pueden aparecer en
-          la misma función. Una herramienta puede retirar el segundo. Para
-          resolver el primero hace falta saber qué valor debía devolver el
-          programa. Código Claro hace visible esa diferencia en cada revisión.
-        </p>
-        <p>
-          El producto recibe archivos reales de distintos proyectos, localiza
-          fallos y propone un texto que el usuario puede descargar. Los
-          originales se mantienen en memoria junto a la propuesta. El informe
-          conserva el archivo, la regla, su ubicación y los hallazgos que
-          persisten después del cambio.
-        </p>
-        <p>
-          <a class="art-cta" href="./?ejemplo=informe.py"
-            >Probar el ejemplo en Python →</a
-          >
-        </p>
-        <h2>Qué analiza cada herramienta</h2>
-        <table>
-          <caption>
-            Motores incluidos en esta versión
-          </caption>
-          <thead>
-            <tr>
-              <th>Fuentes</th>
-              <th>Herramienta</th>
-              <th>Trabajo que realiza</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>JavaScript, JSX, TypeScript, TSX y JSON</th>
-              <td>Biome 2.6.9</td>
-              <td>
-                Analiza la sintaxis, ejecuta su perfil recomendado y aplica las
-                correcciones clasificadas como seguras y el formato del
-                lenguaje.
-              </td>
-            </tr>
-            <tr>
-              <th>Python</th>
-              <td>Ruff 0.17.6</td>
-              <td>
-                Revisa nombres, expresiones, errores probables y patrones de
-                seguridad. Código Claro selecciona ediciones léxicas y después
-                aplica el formateador de Ruff.
-              </td>
-            </tr>
-            <tr>
-              <th>Java</th>
-              <td>Lezer y Prettier con prettier-plugin-java 2.6.7</td>
-              <td>
-                Lezer aporta la estructura sobre la que operan las reglas de
-                Código Claro. El complemento de Prettier interpreta la unidad
-                Java y normaliza su presentación.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          Las reglas propias completan las herramientas anteriores en casos
-          concretos. Por ejemplo, comprueban si una comparación que ya devuelve
-          un booleano se ha envuelto en un condicional redundante. En JSON se
-          preservan las claves repetidas y la representación de los números al
-          preparar la propuesta. Elegir cuál de dos valores contradictorios es
-          correcto corresponde a quien conoce el contrato de los datos.
-        </p>
-        <h2>Qué ocurre cuando pegas texto libre</h2>
-        <p>
-          El editor empieza vacío. Puedes escribir un fragmento propio o pegar
-          el contenido de un archivo. Tras una breve pausa se analiza el texto.
-          El selector muestra el lenguaje elegido. En el editor inicial, una
-          cabecera inequívoca, como <code>def</code> de Python, permite ajustar
-          la selección. Cambia el selector si el fragmento es ambiguo.
-        </p>
-        <table>
-          <caption>
-            Cuatro entradas para comprobar el diagnóstico en Python
-          </caption>
-          <thead>
-            <tr>
-              <th>Entrada</th>
-              <th>Lectura del analizador</th>
-              <th>Resultado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>esto no es código</code></td>
-              <td>El parser encuentra una secuencia de palabras inválida.</td>
-              <td>
-                La página marca la línea del error y conserva el original.
-              </td>
-            </tr>
-            <tr>
-              <td><code>hola</code></td>
-              <td>Una palabra puede ser un identificador válido.</td>
-              <td>
-                Indica que falta contexto. En este archivo Ruff también señala
-                el nombre sin definir.
-              </td>
-            </tr>
-            <tr>
-              <td><code>def sumar(x,y)</code></td>
-              <td>
-                Faltan los dos puntos y el cuerpo. Los parámetros carecen de
-                valores concretos.
-              </td>
-              <td>
-                La propuesta completa la cabecera y añade
-                <code>raise NotImplementedError()</code>. El informe mantiene la
-                implementación pendiente.
-              </td>
-            </tr>
-            <tr>
-              <td><code>x = 6 + 7</code></td>
-              <td>
-                En el lado derecho de la asignación hay dos enteros literales.
-              </td>
-              <td>
-                Propone <code>x = 13</code>. Si los operandos son variables,
-                conserva la operación.
-              </td>
-            </tr>
-          </tbody>
-        </table>
-        <p>
-          Algunas entradas que parecen texto son programas o datos válidos. Por
-          ejemplo, una cadena entre comillas puede ser documentación en Python y
-          un documento completo en JSON. El diagnóstico depende de la gramática
-          seleccionada y de la posición del texto. Un archivo con extensión
-          desconocida recibe un aviso de omisión. Si contiene uno de los
-          lenguajes admitidos, puedes pegarlo en el editor y elegirlo en el
-          selector.
-        </p>
-        <h2>Del archivo al parche</h2>
-        <ol>
-          <li>
-            <strong>Entrada.</strong> El usuario pega código, selecciona un
-            lenguaje o carga archivos y carpetas. La interfaz admite hasta 64
-            archivos UTF-8 de 192 KiB cada uno e identifica las omisiones de la
-            carga.
-          </li>
-          <li>
-            <strong>Diagnóstico.</strong> Un proceso de trabajo del navegador
-            selecciona el motor por extensión. Biome y Ruff se cargan en
-            WebAssembly desde el propio sitio. Cada motor entrega reglas y
-            posiciones que la interfaz convierte en líneas y columnas del
-            editor.
-          </li>
-          <li>
-            <strong>Propuesta.</strong> La herramienta combina cambios
-            estructurales conservadores con el formateo. Por ejemplo, puede
-            retirar una declaración local literal sin referencias visibles en un
-            caso acotado. Conserva inicializadores con posibles efectos. Una
-            cabecera Python incompleta puede recibir una reparación localizada
-            que se vuelve a analizar. Los errores sin una reparación comprobada
-            se muestran para revisión manual.
-          </li>
-          <li>
-            <strong>Segunda revisión.</strong> Cuando cambia el texto, el
-            analizador vuelve a inspeccionarlo. El usuario puede comparar el
-            parche, localizar lo pendiente y descargar el código o el informe
-            JSON. El parche conjunto conserva las rutas de los archivos
-            cargados.
-          </li>
-        </ol>
-        <h2>Una corrección reproducible</h2>
-        <p>
-          Pega esta función como Python y pulsa
-          <strong>Analizar proyecto</strong>. Ruff identifica
-          <code>F541</code> en la cadena, <code>E703</code> al final de esa
-          línea y <code>F821</code> en el retorno.
-        </p>
-        <div class="comparacion">
-          <section>
-            <h3>Original</h3>
-            <pre><code>def saludo():
+        <div class="portada">
+          <p class="tipo">Ingeniería de software · Estudio de caso</p>
+          <h1>
+            Código Claro: evaluación de correcciones estáticas en el navegador
+          </h1>
+          <p class="bajada">
+            Qué puede corregir una herramienta al leer un archivo, qué
+            decisiones pertenecen al autor y cómo contrastar ambas con un
+            análisis local de proyecto.
+          </p>
+          <p class="firma">
+            Proyecto Código Claro <span>·</span>
+            <time datetime="2026-11-30">30 de noviembre de 2026</time>
+          </p>
+          <p class="acciones">
+            <a href="articulo-codigo-claro.pdf" download
+              >Descargar el artículo en PDF</a
+            >
+            <a href="#local">Ir al ZIP y la guía local</a>
+          </p>
+        </div>
+        <section class="resumen">
+          <h2>Resumen</h2>
+          <p>
+            Código Claro integra analizadores de JavaScript, TypeScript, Python,
+            Java y JSON en una aplicación estática que conserva el original y
+            presenta cada corrección como un parche revisable. Estudiamos cuánto
+            cambia el diagnóstico tras aplicar la propuesta y si una segunda
+            pasada modifica de nuevo el archivo. Se evaluaron seis ejemplos
+            distribuidos con el producto y cuatro módulos de su implementación.
+            En el primer grupo los hallazgos pasaron de 13 a 4. En el segundo,
+            los 24 avisos iniciales permanecieron abiertos. Los seis parches
+            emitidos reconstruyeron exactamente las propuestas y las diez
+            salidas permanecieron estables en una nueva pasada. El contraste
+            muestra la dependencia del resultado respecto del tipo de regla y
+            del conjunto de entradas. La distribución descargable incorpora
+            SonarQube Community Build para contrastar la revisión por archivo
+            con una política de calidad aplicada a un proyecto local.
+          </p>
+          <p class="claves">
+            <strong>Palabras clave</strong> Análisis estático, corrección
+            automática, mantenibilidad, WebAssembly, SonarQube.
+          </p>
+        </section>
+        <nav class="indice" aria-label="Secciones del artículo">
+          <a href="#diseno">Diseño</a><a href="#metodo">Método</a
+          ><a href="#resultados">Resultados</a
+          ><a href="#local">Uso local y ZIP</a
+          ><a href="#referencias">Referencias</a>
+        </nav>
+
+        <section>
+          <h2>1. Introducción</h2>
+          <p>
+            Un analizador puede reconocer que una variable carece de definición.
+            Elegir qué valor debía contener exige conocer el contrato del
+            programa. En una herramienta que entrega «código corregido», esa
+            diferencia debe ser visible al revisar el resultado. El modelo de
+            calidad ISO/IEC 25010:2023 ofrece nueve características para
+            especificar y evaluar un producto. Contar advertencias de un archivo
+            cubre solo una fracción de ese problema. El marco SSDF del NIST
+            distingue además la revisión del código legible y la prueba del
+            ejecutable, actividades que producen evidencias distintas.
+            <a href="#r1">[1]</a>, <a href="#r2">[2]</a>
+          </p>
+          <p>
+            La investigación sobre la adopción de analizadores ayuda a formular
+            el problema de diseño. En entrevistas con 20 desarrolladores,
+            Johnson y colaboradores identificaron las falsas alarmas y la
+            presentación de las advertencias entre las barreras de uso. La
+            experiencia industrial de Sadowski y colaboradores documenta el
+            valor de situar los resultados en el flujo de revisión antes de
+            integrar un cambio. Código Claro adopta dos decisiones observables a
+            partir de ese trabajo: cada aviso conduce a una ubicación del
+            original y cada propuesta se puede contrastar mediante un diff antes
+            de descargarla. <a href="#r3">[3]</a>, <a href="#r4">[4]</a>
+          </p>
+          <p>
+            Este estudio responde dos preguntas. ¿Cuántos avisos quedan abiertos
+            después de aplicar una propuesta en dos grupos de archivos con
+            finalidades distintas? ¿Puede el usuario reconstruir la propuesta a
+            partir del parche y obtener el mismo texto al revisarla por segunda
+            vez?
+          </p>
+        </section>
+
+        <section id="diseno">
+          <h2>2. Diseño del analizador</h2>
+          <p>
+            La aplicación selecciona el motor según la extensión o el lenguaje
+            indicado en el editor. Un trabajador del navegador procesa el código
+            y devuelve reglas, mensajes y posiciones. La interfaz conserva el
+            original, presenta los cambios y permite exportar el informe. Biome
+            y Ruff se distribuyen como módulos WebAssembly junto con el sitio.
+            El análisis de las fuentes introducidas ocurre en la pestaña. La
+            primera carga de un motor requiere descargarlo, salvo cuando se
+            sirve desde el ZIP local.
+          </p>
+          <table>
+            <caption>
+              Tabla 1. Función de los componentes en el diagnóstico y la
+              reescritura.
+            </caption>
+            <thead>
+              <tr>
+                <th>Entrada</th>
+                <th>Componentes</th>
+                <th>Decisión de implementación</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>JS, JSX, TS, TSX y JSON</th>
+                <td>Biome 2.6.9</td>
+                <td>
+                  Aplica el perfil recomendado y sus correcciones seguras. Para
+                  JSON, una comprobación adicional conserva las claves y la
+                  escritura de los números. <a href="#r5">[5]</a>
+                </td>
+              </tr>
+              <tr>
+                <th>Python</th>
+                <td>Ruff 0.17.6</td>
+                <td>
+                  Selecciona las familias E4, E7, E9, F, B, S y SIM. El
+                  integrador aplica un subconjunto explícito de ediciones
+                  léxicas y el formateador. Un diagnóstico con sugerencia puede
+                  quedar pendiente. <a href="#r6">[6]</a>
+                </td>
+              </tr>
+              <tr>
+                <th>Java</th>
+                <td>Lezer, reglas propias y Prettier Java 2.6.7</td>
+                <td>
+                  Las reglas inspeccionan nodos sintácticos para localizar
+                  patrones concretos. El complemento de Prettier valida la
+                  entrada que puede interpretar y normaliza el formato. La
+                  compilación pertenece al proyecto de origen.
+                  <a href="#r7">[7]</a>, <a href="#r8">[8]</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            Las reglas estructurales complementan a los motores y se concilian
+            los avisos equivalentes cuando coinciden en ubicación. Si el texto
+            cambia, se analiza la propuesta. Un error sintáctico introducido
+            durante esa segunda inspección hace que se conserve el original.
+            Este control verifica una condición sintáctica; la equivalencia de
+            comportamiento requiere evidencia adicional. La procedencia de IA,
+            cuando se documenta, queda como declaración del responsable con su
+            respaldo y no interviene en los conteos.
+          </p>
+          <h3>Qué ocurre cuando pegas texto libre</h3>
+          <p>
+            En Python, una frase como <code>esto no es código</code> produce un
+            error localizado; <code>hola</code> puede ser un identificador
+            válido cuyo significado falta en el archivo. La cabecera
+            <code>def sumar(x,y)</code> admite una reparación acotada: se
+            completan los dos puntos y, si falta el cuerpo, se inserta
+            <code>raise NotImplementedError()</code>. El informe mantiene una
+            tarea de implementación. En cambio, en <code>x = 6 + 7</code> los
+            operandos literales aportan toda la información necesaria para
+            proponer <code>x = 13</code>. El nombre de una función nunca aporta
+            por sí solo esos valores.
+          </p>
+        </section>
+
+        <section id="metodo">
+          <h2>3. Materiales y método</h2>
+          <p>
+            La unidad de observación fue un archivo. El grupo A incluyó los seis
+            ejemplos del selector, sin excluir los que conservaban advertencias.
+            El grupo B reunió cuatro módulos que el producto utiliza para
+            editar, procesar, analizar desde la consola y compilar el motor. Se
+            seleccionaron por su función en la herramienta. Ambos grupos
+            proceden del mismo repositorio; el segundo permite observar código
+            de implementación, aunque no constituye validación externa.
+          </p>
+          <p>
+            Para cada original <var>x</var> se guardó su SHA-256, se solicitó la
+            propuesta <var>p</var> y se contaron los hallazgos iniciales y
+            pendientes. La reducción neta se calculó como
+            <code>(iniciales − pendientes) / iniciales</code> usando los totales
+            de cada grupo. Una reducción positiva expresa menos avisos con ese
+            perfil. Para los archivos con parche se comprobó que aplicarlo a
+            <var>x</var> reconstruía exactamente <var>p</var>. Para todos se
+            volvió a analizar <var>p</var> y se comparó el texto resultante con
+            <var>p</var>. Esta última prueba evalúa idempotencia de la
+            transformación.
+          </p>
+          <p>
+            La evaluación usa el motor compartido por la página y la consola. El
+            archivo de evidencia registra las reglas y las huellas de los
+            originales. El programa de reproducción lee las fuentes, genera las
+            propuestas en memoria y escribe el resultado en su salida estándar.
+            <a href="evidencia/evaluacion.json">Datos de los diez archivos</a> ·
+            <a
+              href="https://github.com/erickborja26/concilia-stock/blob/main/evaluacion/reproducir.mjs"
+              >Programa de reproducción</a
+            >.
+          </p>
+          <p>
+            Se conservaron las versiones de dependencias del archivo
+            <code>package-lock.json</code>. Las 23 pruebas automatizadas del
+            analizador y su consola se ejecutaron por separado de la medición
+            descriptiva. Incluyen controles de sintaxis, límites de entrada y
+            conservación del texto cuando un cambio requiere información
+            adicional.
+            <a
+              href="https://github.com/erickborja26/concilia-stock/actions/runs/46358783856"
+              >Ejecución de la suite de regresión</a
+            >.
+          </p>
+        </section>
+
+        <section id="resultados">
+          <h2>4. Resultados</h2>
+          <table>
+            <caption>
+              Tabla 2. Hallazgos antes y después de aplicar la propuesta.
+            </caption>
+            <thead>
+              <tr>
+                <th>Grupo o archivo</th>
+                <th>Iniciales</th>
+                <th>Pendientes</th>
+                <th>Lectura del resultado</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>
+                  <a href="./?ejemplo=calificaciones.js">calificaciones.js</a>
+                </th>
+                <td>3</td>
+                <td>1</td>
+                <td>Persiste una igualdad con conversión de tipos.</td>
+              </tr>
+              <tr>
+                <th><a href="./?ejemplo=agenda.py">agenda.py</a></th>
+                <td>2</td>
+                <td>1</td>
+                <td>
+                  El valor mutable predeterminado exige decidir si debe
+                  compartirse.
+                </td>
+              </tr>
+              <tr>
+                <th><a href="./?ejemplo=Tarifa.java">Tarifa.java</a></th>
+                <td>2</td>
+                <td>0</td>
+                <td>
+                  Se eliminan una declaración literal sin uso y un ternario
+                  redundante.
+                </td>
+              </tr>
+              <tr>
+                <th>
+                  <a href="./?ejemplo=preferencias.json">preferencias.json</a>
+                </th>
+                <td>1</td>
+                <td>1</td>
+                <td>
+                  Se mejora el formato y se conservan ambas claves en conflicto.
+                </td>
+              </tr>
+              <tr>
+                <th>
+                  <a href="./?ejemplo=Inventario.java">Inventario.java</a>
+                </th>
+                <td>2</td>
+                <td>0</td>
+                <td>Se conserva la comparación que identifica un faltante.</td>
+              </tr>
+              <tr>
+                <th><a href="./?ejemplo=informe.py">informe.py</a></th>
+                <td>3</td>
+                <td>1</td>
+                <td>
+                  Se corrigen F541 y E703. F821 requiere una decisión del autor.
+                </td>
+              </tr>
+              <tr class="total">
+                <th>A · Seis ejemplos</th>
+                <td>13</td>
+                <td>4</td>
+                <td>Reducción neta del 69,2 %.</td>
+              </tr>
+              <tr>
+                <th>Editor y trabajador</th>
+                <td>15 + 0</td>
+                <td>15 + 0</td>
+                <td>
+                  <code>docs/app.mjs</code> y <code>docs/worker.mjs</code>.
+                </td>
+              </tr>
+              <tr>
+                <th>Consola y compilación</th>
+                <td>5 + 4</td>
+                <td>5 + 4</td>
+                <td>
+                  <code>scripts/analizar.mjs</code> y
+                  <code>scripts/compilar.mjs</code>.
+                </td>
+              </tr>
+              <tr class="total">
+                <th>B · Cuatro módulos</th>
+                <td>24</td>
+                <td>24</td>
+                <td>Reducción neta del 0 %.</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>
+            En el grupo B, 18 avisos recomendaron literales de plantilla y seis
+            señalaron caracteres de control en expresiones regulares. El motor
+            dejó las 24 decisiones abiertas. En el grupo A emitió seis parches,
+            incluido el de JSON, que cambió el formato y conservó el conflicto.
+            Los seis parches reconstruyeron su propuesta y los diez archivos
+            produjeron texto estable en la segunda pasada. La reducción agregada
+            sería de 9 sobre 37 avisos (24,3 %); el promedio agregado oculta la
+            diferencia entre grupos.
+          </p>
+          <div class="comparacion">
+            <section>
+              <h3>Original de informe.py</h3>
+              <pre><code>def saludo():
     print(f"listo");
     return sin_definir</code></pre>
-          </section>
-          <section>
-            <h3>Propuesta</h3>
-            <pre><code>def saludo():
+            </section>
+            <section>
+              <h3>Propuesta descargable</h3>
+              <pre><code>def saludo():
     print("listo")
     return sin_definir</code></pre>
-          </section>
-        </div>
-        <p>
-          El resultado sigue teniendo un nombre sin definir. El revisor debe
-          decidir si la función debía devolver un valor, recibirlo como
-          parámetro o limitarse a imprimir. El informe conserva
-          <code>F821</code> para que esa decisión llegue a la siguiente
-          revisión.
-        </p>
-        <table>
-          <caption>
-            Resultados reproducibles con los ejemplos de la página
-          </caption>
-          <thead>
-            <tr>
-              <th>Archivo</th>
-              <th>Iniciales</th>
-              <th>Pendientes</th>
-              <th>Qué queda por decidir</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th>
-                <a href="./?ejemplo=calificaciones.js">calificaciones.js</a>
-              </th>
-              <td>3</td>
-              <td>1</td>
-              <td>Si la igualdad debe aceptar conversión de tipos.</td>
-            </tr>
-            <tr>
-              <th><a href="./?ejemplo=agenda.py">agenda.py</a></th>
-              <td>2</td>
-              <td>1</td>
-              <td>
-                Si la lista predeterminada debe compartirse entre llamadas.
-              </td>
-            </tr>
-            <tr>
-              <th><a href="./?ejemplo=informe.py">informe.py</a></th>
-              <td>3</td>
-              <td>1</td>
-              <td>Qué valor debe devolver la función.</td>
-            </tr>
-            <tr>
-              <th><a href="./?ejemplo=Inventario.java">Inventario.java</a></th>
-              <td>2</td>
-              <td>0</td>
-              <td>
-                La comparación conserva el sentido del faltante. Su contrato se
-                comprueba con pruebas de negocio.
-              </td>
-            </tr>
-            <tr>
-              <th>
-                <a href="./?ejemplo=preferencias.json">preferencias.json</a>
-              </th>
-              <td>1</td>
-              <td>1</td>
-              <td>Cuál es el valor válido de la clave repetida.</td>
-            </tr>
-          </tbody>
-        </table>
-        <h2>El inventario Java como caso de uso</h2>
-        <p>
-          El antecedente del proyecto comparaba las existencias registradas con
-          el conteo físico. En aquella implementación, 28 pruebas pasaron y
-          SonarQube midió un 95,5 % de cobertura de líneas. Al invertir el signo
-          de la diferencia fallaron cuatro pruebas. Otra variante mantuvo las 28
-          pruebas correctas pero activó <code>java:S1481</code> por una variable
-          sin uso. Estos resultados pertenecen al inventario histórico. La
-          versión web actual reproduce el problema de mantenimiento en un
-          ejemplo pequeño que cualquiera puede editar.
-          <a
-            href="https://github.com/erickborja26/concilia-stock/blob/eb168f9/docs/evidencia/integracion.json"
-            >Consultar evidencia del inventario</a
-          >.
-        </p>
-        <h2>Cómo interpretar el informe</h2>
-        <p>
-          Los conteos representan hallazgos de las reglas activas por archivo.
-          Un resultado de cero pendientes indica que esas reglas dejaron de
-          señalar problemas en esa entrada. Para verificar contratos,
-          dependencias, inferencia de tipos entre módulos o comportamiento en
-          ejecución, el equipo necesita compilar y ejecutar las pruebas del
-          proyecto. Código Claro procesa las fuentes como datos y mantiene el
-          código introducido en la pestaña. La procedencia de IA se registra
-          mediante una declaración y evidencia opcional.
-        </p>
-        <details>
-          <summary>Preguntas para una revisión asistida por IA</summary>
-          <blockquote>
-            Revisa la declaración del autor y la evidencia aportada. Identifica
-            qué herramienta intervino, en qué archivo y qué decidió la persona
-            responsable. Registra como indeterminada cualquier procedencia sin
-            declaración suficiente.
-          </blockquote>
-          <blockquote>
-            Para cada hallazgo, identifica el requisito afectado y diseña una
-            prueba de límite con entrada y salida esperadas. Distingue las
-            pruebas propuestas de las ejecutadas.
-          </blockquote>
-          <blockquote>
-            Compara el original y el parche. Explica qué efecto observable
-            conserva cada cambio y qué decisión de negocio queda abierta. Indica
-            cuándo conviene rechazar la propuesta.
-          </blockquote>
-        </details>
-        <h2>Referencias técnicas</h2>
-        <ul>
-          <li>
-            <a href="https://biomejs.dev/linter/"
-              >Biome · reglas y correcciones</a
+            </section>
+          </div>
+          <p>
+            El formateo mejora la lectura de la función, pero el retorno todavía
+            usa un nombre sin definir. En este caso cerrar el último hallazgo
+            exige conocer el valor esperado por quien llama a
+            <code>saludo</code>.
+            <a href="./?ejemplo=informe.py">Examinar el caso en el analizador</a
+            >.
+          </p>
+        </section>
+
+        <section>
+          <h2>5. Discusión y límites de validez</h2>
+          <p>
+            La diferencia entre los grupos depende tanto de los programas
+            elegidos como de la política de edición. Los ejemplos exhiben
+            patrones para los cuales se diseñaron transformaciones. En la
+            implementación predominan dos recomendaciones que el perfil deja al
+            revisor. Interpretar el 69,2 % como una tasa general de corrección
+            sobrestimaría el rendimiento en este mismo repositorio. Tampoco hay
+            un etiquetado independiente que permita estimar precisión,
+            exhaustividad o falsos negativos.
+          </p>
+          <p>
+            El mismo conjunto de reglas produce el diagnóstico inicial y el
+            posterior. Por ello, la desaparición de una alerta y la estabilidad
+            del segundo parche describen propiedades del proceso. Una batería de
+            pruebas independientes aporta evidencia sobre comportamiento. Smith
+            y colaboradores mostraron, en reparación automática de programas, el
+            riesgo de evaluar un parche exclusivamente con las pruebas que
+            guiaron su construcción. La distinción importa incluso en un sistema
+            de transformaciones acotadas como este. <a href="#r9">[9]</a>
+          </p>
+          <h3>El inventario Java como contraste histórico</h3>
+          <p>
+            En el antecedente ConciliaStock, la versión base superó 28 de 28
+            pruebas, con 85 de 89 líneas cubiertas (95,5 %). Una variante
+            invirtió el signo de la diferencia de existencias: fallaron cuatro
+            pruebas, aunque la cobertura siguió siendo 85 de 89. En otra
+            variante las 28 pruebas pasaron y el Quality Gate indicó OK; un
+            perfil Java configurado para la prueba registró
+            <code>java:S1481</code> y la política adicional del proyecto bloqueó
+            la integración. El primer experimento detecta una regresión
+            funcional; el segundo separa el resultado del gate de una regla
+            adicional de aceptación. Son ejecuciones históricas, independientes
+            de la tabla 2. <a href="#r10">[10]</a>
+          </p>
+          <p>
+            La aplicación web trabaja por archivo y admite hasta 64 fuentes
+            UTF-8 de 192 KiB cada una. La evaluación abarca cuatro lenguajes con
+            ejemplos. TypeScript, JSX y TSX están admitidos por el producto,
+            pero no tienen muestras propias en este conjunto. No se midieron latencia,
+            desempeño en proyectos externos ni detección de vulnerabilidades con
+            un patrón de referencia. Un estudio posterior necesitaría un corpus
+            externo estratificado por lenguaje y la evaluación ciega de los
+            cambios por mantenedores.
+          </p>
+        </section>
+
+        <section id="local">
+          <h2>6. Reproducción local y SonarQube</h2>
+          <p>
+            El ZIP contiene el editor ya compilado, los diez archivos o sus
+            definiciones, el programa de evaluación, un proyecto de dos archivos
+            y un asistente para Docker Compose. El editor produce los parches;
+            SonarQube analiza la versión del proyecto que el usuario elige
+            guardar en disco. El panel muestra las incidencias del perfil activo
+            y el Quality Gate evalúa sus condiciones sobre código nuevo o
+            global. Los conteos de ambos motores dependen de sus reglas y
+            unidades de análisis. <a href="#r11">[11]</a>,
+            <a href="#r12">[12]</a>
+          </p>
+          <p class="acciones">
+            <a
+              class="art-cta"
+              href="https://github.com/erickborja26/concilia-stock/archive/refs/heads/main.zip"
+              >Descargar Código Claro con SonarQube (.zip)</a
             >
-          </li>
-          <li>
-            <a href="https://docs.astral.sh/ruff/linter/"
-              >Ruff · selección de reglas y seguridad de las correcciones</a
+            <a
+              href="https://github.com/erickborja26/concilia-stock/blob/main/local/LEEME.md"
+              >Guía de instalación</a
             >
-          </li>
-          <li>
-            <a href="https://github.com/jhipster/prettier-java"
-              >Prettier Java · parser y formateador</a
-            >
-          </li>
-          <li>
-            <a href="https://lezer.codemirror.net/docs/guide/"
-              >Lezer · análisis sintáctico y recuperación de errores</a
-            >
-          </li>
-        </ul>
+          </p>
+          <ol class="pasos">
+            <li>
+              <strong>Descomprimir y abrir el editor.</strong> Abre una terminal
+              en la carpeta que contiene <code>docs</code> y <code>local</code>.
+              Con Python 3.9 o superior, ejecuta el siguiente comando y visita
+              <code>http://127.0.0.1:8000</code>. En Windows puedes sustituir
+              <code>python</code> por <code>py -3</code>.
+              <pre><code>python -m http.server 8000 --bind 127.0.0.1 --directory docs</code></pre>
+            </li>
+            <li>
+              <strong>Iniciar SonarQube.</strong> En otra terminal, con Docker
+              Desktop o Docker Engine y Compose v2 activos, ejecuta el
+              asistente. La primera descarga de imágenes requiere internet.
+              Cuando el servicio esté listo, abre
+              <code>http://127.0.0.1:9000</code>. En una instalación nueva,
+              entra con <code>admin</code> / <code>admin</code>, cambia la
+              contraseña y crea el proyecto local
+              <code>codigo-claro-demo</code>.
+              <pre><code>python local/sonar.py iniciar</code></pre>
+            </li>
+            <li>
+              <strong>Analizar y leer la evidencia.</strong> Genera un token de
+              usuario con permisos de consulta y análisis. Introduce el token
+              cuando se solicite. Se analiza <code>local/ejemplo</code> en modo
+              de solo lectura y se guarda el estado del gate y sus condiciones
+              en <code>informes-sonar/&lt;id&gt;.json</code>. El panel permite
+              inspeccionar las reglas y líneas afectadas.
+              <pre><code>python local/sonar.py analizar</code></pre>
+            </li>
+            <li>
+              <strong>Probar otro proyecto y detener.</strong> Crea su clave en
+              el panel y especifica la ruta de las fuentes. Si hay varios
+              archivos Java, compila el proyecto y añade
+              <code>--binarios-java target/classes</code> u otra ruta relativa
+              al bytecode. Al terminar, detén los contenedores. Los volúmenes
+              conservan los resultados. <a href="#r13">[13]</a>
+              <pre><code>python local/sonar.py analizar "./mi-proyecto" --clave mi-proyecto
+python local/sonar.py detener</code></pre>
+            </li>
+          </ol>
+          <p>
+            La distribución fija SonarQube Community Build 26.11.0.134175 y
+            SonarScanner CLI 8.1.0 mediante etiquetas concretas de contenedor.
+            El servidor utiliza la base H2 integrada para evaluación local. Los
+            requisitos del kernel se aplican al sistema Linux que ejecuta
+            Docker. <a href="#r14">[14]</a>, <a href="#r15">[15]</a>
+          </p>
+          <h3>Verificación de la distribución</h3>
+          <p>
+            La prueba de instalación en Ubuntu 24.04 extrajo el ZIP, inició la
+            instancia local y ejecutó el asistente sobre los dos archivos del
+            ejemplo. SonarScanner indexó ambos con el perfil
+            <em>Sonar way core</em> para Java y Python. El servidor registró
+            nueve líneas de código, devolvió <strong>Quality Gate OK</strong> y
+            la consulta de incidencias abiertas devolvió una lista vacía. El
+            mismo patrón de lista mutable sí recibió B006 en la revisión con
+            Ruff. Este contraste documenta qué revisó cada configuración y por
+            qué sus resultados pueden diferir.
+            <a
+              href="https://github.com/erickborja26/concilia-stock/actions/runs/46359653985"
+              >Registro de la verificación desde el ZIP</a
+            >.
+          </p>
+          <details>
+            <summary>
+              Reproducir la tabla 2 y las pruebas del analizador
+            </summary>
+            <p>
+              Desde la raíz del ZIP, con Node.js 20 o superior, ejecuta los
+              comandos siguientes. El último imprime por archivo las reglas
+              antes y después, la huella de la entrada y las comprobaciones de
+              parche y estabilidad. Compáralo con el JSON de evidencia enlazado
+              en la sección 3.
+            </p>
+            <pre><code>npm ci --ignore-scripts
+npm test
+node evaluacion/reproducir.mjs</code></pre>
+          </details>
+        </section>
+
+        <section>
+          <h2>7. Conclusiones</h2>
+          <p>
+            El resultado más informativo de la evaluación fue la diferencia
+            entre colecciones: la herramienta retiró nueve avisos en los
+            ejemplos y conservó íntegros los de los módulos de implementación.
+            Un reporte que muestre el original, la propuesta y los pendientes
+            permite decidir si el cambio merece integrarse. Para contrastar esa
+            decisión, la distribución local añade dos evidencias que el lector
+            puede distinguir: el estado de SonarQube para una revisión
+            identificada y el comportamiento observado al ejecutar las pruebas
+            del proyecto.
+          </p>
+        </section>
+
+        <section id="referencias">
+          <h2>Referencias</h2>
+          <ol class="referencias">
+            <li id="r1">
+              ISO/IEC.
+              <cite
+                >Systems and software engineering — Systems and software Quality
+                Requirements and Evaluation (SQuaRE) — Product quality
+                model</cite
+              >. ISO/IEC 25010:2023, 2.ª ed., 2023.
+              <a href="https://www.iso.org/standard/78176.html"
+                >Ficha de la norma</a
+              >.
+            </li>
+            <li id="r2">
+              M. Souppaya, K. Scarfone y D. Dodson.
+              <cite
+                >Secure Software Development Framework (SSDF) Version 1.1</cite
+              >. NIST SP 800-218, 2022, prácticas PW.7 y PW.8.
+              <a href="https://doi.org/10.6028/NIST.SP.800-218">DOI</a>.
+            </li>
+            <li id="r3">
+              B. Johnson, Y. Song, E. Murphy-Hill y R. Bowdidge. «Why Don’t
+              Software Developers Use Static Analysis Tools to Find Bugs?».
+              <cite>35th International Conference on Software Engineering</cite
+              >, 2013, pp. 672–681.
+              <a href="https://doi.org/10.1109/ICSE.2013.6606613">DOI</a>.
+            </li>
+            <li id="r4">
+              C. Sadowski, E. Aftandilian, A. Eagle, L. Miller-Cushon y C.
+              Jaspan. «Lessons from Building Static Analysis Tools at Google».
+              <cite>Communications of the ACM</cite>, vol. 61, n.º 4, 2018, pp.
+              58–66.
+              <a
+                href="https://research.google/pubs/lessons-from-building-static-analysis-tools-at-google/"
+                >Texto de los autores</a
+              >.
+            </li>
+            <li id="r5">
+              Biome. <cite>Linter</cite>. Documentación del analizador y de sus
+              correcciones.
+              <a href="https://biomejs.dev/linter/">Documentación</a>.
+            </li>
+            <li id="r6">
+              Astral. <cite>The Ruff Linter</cite>. Selección de reglas y
+              clasificación de correcciones.
+              <a href="https://docs.astral.sh/ruff/linter/">Documentación</a>.
+            </li>
+            <li id="r7">
+              Lezer. <cite>System Guide</cite>. Árboles sintácticos y
+              recuperación de errores.
+              <a href="https://lezer.codemirror.net/docs/guide/">Guía técnica</a
+              >.
+            </li>
+            <li id="r8">
+              Proyecto Prettier Java. <cite>Prettier Java Plugin</cite>.
+              <a href="https://github.com/jhipster/prettier-java"
+                >Repositorio del proyecto</a
+              >.
+            </li>
+            <li id="r9">
+              E. K. Smith, E. T. Barr, C. Le Goues y Y. Brun. «Is the Cure Worse
+              Than the Disease? Overfitting in Automated Program Repair».
+              <cite>Joint Meeting on Foundations of Software Engineering</cite>,
+              2015. <a href="https://doi.org/10.1145/2786805.2786825">DOI</a>.
+            </li>
+            <li id="r10">
+              Proyecto ConciliaStock.
+              <cite>Evidencia de integración del inventario Java</cite>. Tres
+              variantes, datos de JaCoCo, pruebas y análisis.
+              <a
+                href="https://github.com/erickborja26/concilia-stock/blob/eb168f9/docs/evidencia/integracion.json"
+                >Registro primario</a
+              >.
+            </li>
+            <li id="r11">
+              SonarSource. <cite>SonarScanner CLI</cite>.
+              <a
+                href="https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/scanners/sonarscanner"
+                >Documentación</a
+              >.
+            </li>
+            <li id="r12">
+              SonarSource. <cite>Understanding quality gates</cite>.
+              <a
+                href="https://docs.sonarsource.com/sonarqube-community-build/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates"
+                >Documentación</a
+              >.
+            </li>
+            <li id="r13">
+              SonarSource. <cite>Java analysis and bytecode</cite>.
+              <a
+                href="https://docs.sonarsource.com/sonarqube-community-build/analyzing-source-code/languages/java"
+                >Requisitos para Java</a
+              >.
+            </li>
+            <li id="r14">
+              SonarSource. <cite>Installing the database</cite>.
+              <a
+                href="https://docs.sonarsource.com/sonarqube-community-build/server-installation/installing-the-database"
+                >Documentación de H2 y bases externas</a
+              >.
+            </li>
+            <li id="r15">
+              SonarSource. <cite>On Linux systems</cite>.
+              <a
+                href="https://docs.sonarsource.com/sonarqube-community-build/server-installation/pre-installation/linux"
+                >Requisitos del host</a
+              >.
+            </li>
+          </ol>
+        </section>
       </article>
     </main>
     <footer>
