@@ -1,0 +1,77 @@
+name: Calidad de inventario
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      caso:
+        description: Variante para la demostración
+        type: choice
+        required: true
+        default: base
+        options:
+          - base
+          - signo
+          - variable
+
+permissions:
+  contents: read
+
+jobs:
+  calidad:
+    name: Pruebas y SonarQube
+    if: ${{ github.event_name != 'push' || github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      CASO_LAB: ${{ inputs.caso || 'base' }}
+    steps:
+      - name: Obtener el proyecto
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Preparar Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Aplicar el caso seleccionado al directorio de trabajo del runner
+        shell: bash
+        run: |
+          case "$CASO_LAB" in
+            base) ;;
+            signo|variable) git apply "laboratorio/casos/$CASO_LAB.patch" ;;
+            *) exit 2 ;;
+          esac
+
+      - name: Obtener JaCoCo 0.8.16 y verificar su SHA-256
+        shell: bash
+        run: |
+          curl --fail --location --silent --show-error --retry 3 \
+            https://repo.maven.apache.org/maven2/org/jacoco/jacoco/0.8.16/jacoco-0.8.16.zip \
+            --output "$RUNNER_TEMP/jacoco.zip"
+          printf '%s  %s\n' 'a7b90535b30a7159dab62d8db0b276ed1f7bc73b7c2354d314503cd34b9c00ba' "$RUNNER_TEMP/jacoco.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/jacoco.zip" 'lib/jacocoagent.jar' 'lib/jacococli.jar' -d "$RUNNER_TEMP/jacoco"
+
+      - name: Compilar y probar el JAR con cobertura
+        run: python3 scripts/verificar.py --jacoco "$RUNNER_TEMP/jacoco/lib"
+
+      - name: Analizar Java e imponer la política de integración
+        shell: bash
+        run: |
+          if (( $(sysctl -n vm.max_map_count) < 524288 )); then sudo sysctl -w vm.max_map_count=524288; fi
+          if (( $(sysctl -n fs.file-max) < 131072 )); then sudo sysctl -w fs.file-max=131072; fi
+          bash scripts/sonar_ci.sh
+
+      - name: Conservar los informes de esta ejecución
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: calidad-${{ env.CASO_LAB }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/informes/
+          if-no-files-found: warn
+          retention-days: 14

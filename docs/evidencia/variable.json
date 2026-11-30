@@ -1,0 +1,131 @@
+{
+  "java": "openjdk 21.0.13.1 2026-11-17",
+  "variante": "variable",
+  "commit_github": null,
+  "sha256_jar": "57d18a275fa9dbd932d4669b7ff4163756a9cc8537f0bde8c17eed2c007cae3c",
+  "ejecutadas": 28,
+  "correctas": 28,
+  "exito": true,
+  "casos": [
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_acepta_bom_crlf_y_ultima_fila_sin_salto",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_archivo_demasiado_grande",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_archivo_inexistente",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_archivo_sin_cabecera",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_cabecera_erronea",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_cero_contado_es_una_medicion",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_cierre_completo",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_cierre_vacio_valido",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_columnas_adicionales",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_duplicado_en_fisico_sin_informe_parcial",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_duplicado_en_sistema_incluso_con_cero",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_exceso_de_filas",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_faltan_argumentos",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_faltante_tiene_signo_negativo",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_fila_en_blanco",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_maximo_de_filas_inclusivo",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_maximo_de_unidades_inclusivo",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_no_registrado_aunque_conteo_sea_cero",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_orden_de_entrada_indiferente",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_sede_y_sku_se_validan",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_sin_conteo_aunque_sistema_sea_cero",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_sku_compartido_entre_sedes",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_sobrante_tiene_signo_positivo",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_tope_de_unidades",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_unidades_decimales",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_unidades_negativas",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_unidades_vacias",
+      "resultado": "OK"
+    },
+    {
+      "prueba": "test_conciliacion.ConciliacionCLI.test_utf8_invalido",
+      "resultado": "OK"
+    }
+  ],
+  "detalles_fallos": {},
+  "procedencia": "Ejecución local de la CLI con datos sintéticos.",
+  "fuentes_java_sha256": {
+    "src/main/java/pe/uni/inventario/Aplicacion.java": "c0ce7c486678bb710775b443684579f17a5bc105d35fffde97ba9ac358cc6219",
+    "src/main/java/pe/uni/inventario/Articulo.java": "0a679fa4a1022ca241001951c006f4edd348ebd4952b0a11a773b9dd830916e9",
+    "src/main/java/pe/uni/inventario/Conciliador.java": "c02d7b6ca58b8dfaf6fd67630e56c80dd238cc27e6f82917a006b6ceafb7284f",
+    "src/main/java/pe/uni/inventario/InventarioTsv.java": "b0aa461d3417666b3626fdfed0f74076e4ab387cd4d0a1eb64bf6d9aba28e098"
+  }
+}

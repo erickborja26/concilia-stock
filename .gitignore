@@ -1,0 +1,6 @@
+/build/
+/.scannerwork/
+/.sonar/
+__pycache__/
+*.pyc
+.DS_Store
