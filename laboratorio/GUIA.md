@@ -66,7 +66,7 @@ python3 scripts/verificar.py
 
 ## 4. Decidir si se puede integrar
 
-El flujo se ejecuta en cada envío a la rama predeterminada, en cada PR y bajo demanda. Con la instancia temporal, cada análisis evalúa una única copia del proyecto y se conservan los resultados en el artefacto de GitHub. El **Quality Gate** es el veredicto del servidor. La **política del laboratorio** añade comprobaciones sobre el código completo para que el primer análisis también sea informativo.
+El flujo se ejecuta en cada envío a la rama predeterminada, en cada PR y bajo demanda. Con la instancia temporal, cada análisis evalúa una única copia del proyecto y se conservan los resultados en el artefacto de GitHub. El **Quality Gate** es el veredicto del servidor. La **política del laboratorio** añade comprobaciones sobre el código completo para que el primer análisis también sea informativo. En cada ejecución el script copia el perfil Java predeterminado, activa la regla `java:S1481` y asigna ese perfil al proyecto. La calibración publicada permite comparar qué informó cada perfil. [Resultados del experimento](../docs/evidencia/integracion.json)
 
 | Control | Condición de aceptación |
 |---|---|

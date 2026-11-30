@@ -61,7 +61,7 @@ El ejemplo produce **6 filas y 4 observaciones**. En el TSV, el número positivo
 | Signo invertido | 4 fallos y 24 pruebas correctas | [Registro con el defecto](evidencias/local/signo.json) |
 | Variable sin uso | 28 de 28 pruebas correctas. La regla estática que evalúa este caso es `java:S1481`. | [Registro funcional](evidencias/local/variable.json) |
 
-Los informes locales identifican la versión de Java y las huellas de los fuentes y del JAR. Los porcentajes de cobertura, los hallazgos de SonarQube y el estado del Quality Gate se obtienen en la ejecución de Actions correspondiente. En el ZIP se conservan los resultados funcionales medidos.
+El control integrado del commit `24027cf` aprobó la base con 85 de 89 líneas cubiertas (95,5 %). En la variante del signo fallaron cuatro pruebas. La variante de la variable pasó las 28 pruebas y el perfil del proyecto detectó `java:S1481` en la línea 21 de `Conciliador.java`. El archivo de resultados conserva los enlaces a las tres ejecuciones y al ensayo previo con el perfil predeterminado. [Resultados de GitHub Actions](docs/evidencia/integracion.json)
 
 ## Archivos para la revisión
 

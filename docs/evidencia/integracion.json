@@ -1,0 +1,79 @@
+{
+  "proyecto": "ConciliaStock",
+  "fuente": "Informes pruebas.json, jacoco.xml y sonarqube.json de GitHub Actions.",
+  "series": [
+    {
+      "variante": "base",
+      "commit": "24027cf20e6c5091c8e22b51f9e8f294f5a2ac24",
+      "ejecucion": "https://github.com/erickborja26/concilia-stock/actions/runs/46345556130",
+      "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+      "sha256_jar": "0b599c7ada99c54fd2ee420d1a099d7f4ddbf76a876beee7c08c6219d83f7353",
+      "pruebas_ejecutadas": 28,
+      "pruebas_correctas": 28,
+      "pruebas_fallidas": [],
+      "jacoco_lineas_cubiertas": 85,
+      "jacoco_lineas_totales": 89,
+      "quality_gate": "OK",
+      "cobertura_lineas_sonar_pct": 95.5,
+      "politica_laboratorio": "APROBADO",
+      "hallazgos_abiertos": []
+    },
+    {
+      "variante": "signo",
+      "commit": "24027cf20e6c5091c8e22b51f9e8f294f5a2ac24",
+      "ejecucion": "https://github.com/erickborja26/concilia-stock/actions/runs/46345630883",
+      "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+      "sha256_jar": "015172ce68fc252d6d8d9d23cce8c01ce39fff9236900b797429e294a332fca3",
+      "pruebas_ejecutadas": 28,
+      "pruebas_correctas": 24,
+      "pruebas_fallidas": [
+        "test_conciliacion.ConciliacionCLI.test_cero_contado_es_una_medicion",
+        "test_conciliacion.ConciliacionCLI.test_cierre_completo",
+        "test_conciliacion.ConciliacionCLI.test_faltante_tiene_signo_negativo",
+        "test_conciliacion.ConciliacionCLI.test_sobrante_tiene_signo_positivo"
+      ],
+      "jacoco_lineas_cubiertas": 85,
+      "jacoco_lineas_totales": 89,
+      "quality_gate": null,
+      "politica_laboratorio": "BLOQUEADO EN PRUEBAS"
+    },
+    {
+      "variante": "variable",
+      "commit": "24027cf20e6c5091c8e22b51f9e8f294f5a2ac24",
+      "ejecucion": "https://github.com/erickborja26/concilia-stock/actions/runs/46345594186",
+      "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+      "sha256_jar": "6b2144feddcd9d6f4c5faea3f416df14bae0b19776cbb55dd85262e99a4c7146",
+      "pruebas_ejecutadas": 28,
+      "pruebas_correctas": 28,
+      "pruebas_fallidas": [],
+      "jacoco_lineas_cubiertas": 86,
+      "jacoco_lineas_totales": 90,
+      "quality_gate": "OK",
+      "cobertura_lineas_sonar_pct": 95.6,
+      "politica_laboratorio": "BLOQUEADO",
+      "hallazgos_abiertos": [
+        {
+          "regla": "java:S1481",
+          "archivo": "src/main/java/pe/uni/inventario/Conciliador.java",
+          "linea": 21
+        }
+      ]
+    }
+  ],
+  "calibracion_con_perfil_predeterminado": {
+    "variante": "variable",
+    "commit": "c6ba58fbad0e2fbe1794c8a8e9710a47ef9e0d70",
+    "ejecucion": "https://github.com/erickborja26/concilia-stock/actions/runs/46345221950",
+    "java": "openjdk 21.0.13.1 2026-11-17 LTS",
+    "sha256_jar": "6b2144feddcd9d6f4c5faea3f416df14bae0b19776cbb55dd85262e99a4c7146",
+    "pruebas_ejecutadas": 28,
+    "pruebas_correctas": 28,
+    "pruebas_fallidas": [],
+    "jacoco_lineas_cubiertas": 86,
+    "jacoco_lineas_totales": 90,
+    "quality_gate": "OK",
+    "cobertura_lineas_sonar_pct": 95.6,
+    "politica_laboratorio": "CONTROL INCONCLUSO",
+    "hallazgos_abiertos": []
+  }
+}
