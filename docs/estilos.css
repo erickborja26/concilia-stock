@@ -591,3 +591,60 @@ dialog h2 {
   margin: 0 0 12px;
   font-size: 0.78rem;
 }
+.articulo table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 20px 0;
+  font-size: 0.93rem;
+}
+.articulo caption {
+  text-align: left;
+  font-weight: 650;
+  padding-bottom: 8px;
+}
+.articulo td,
+.articulo th {
+  padding: 10px 9px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--borde);
+}
+.articulo thead {
+  background: #e8eee4;
+}
+.articulo tbody th {
+  font-weight: 600;
+}
+.comparacion {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.comparacion h3 {
+  margin-bottom: 5px;
+  font-size: 1rem;
+}
+.comparacion pre {
+  margin-top: 0;
+}
+.art-cta {
+  display: inline-block;
+  background: var(--lima);
+  border-radius: 7px;
+  text-decoration: none;
+  padding: 8px 14px;
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .comparacion {
+    grid-template-columns: 1fr;
+  }
+  .articulo table {
+    font-size: 0.78rem;
+  }
+  .articulo th,
+  .articulo td {
+    overflow-wrap: anywhere;
+    padding: 7px 4px;
+  }
+}

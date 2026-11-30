@@ -172,3 +172,41 @@ test("entradas vacías, límites, extensiones y exclusiones", async () => {
   assert(omitir("p/node_modules/a.js"));
   assert(!omitir("p/src/a.js"));
 });
+
+test("Ruff corrige F541 y E703, conserva F821 y ubica el nombre en el original", async () => {
+  const { ruta, codigo } = ejemplos.find((e) => e.ruta === "informe.py");
+  const r = await analizar(ruta, codigo);
+  assert.deepEqual(
+    r.hallazgos.map((h) => h.regla),
+    ["F541", "E703", "F821"],
+  );
+  assert.deepEqual(
+    r.pendientes.map((h) => h.regla),
+    ["F821"],
+  );
+  assert.equal(
+    r.propuesta,
+    'def saludo():\n    print("listo")\n    return sin_definir\n',
+  );
+  const h = r.hallazgos[2];
+  assert.equal(codigo.slice(h.desde, h.hasta), "sin_definir");
+});
+test("Biome reconoce NaN y conserva las posiciones UTF-16 después de un emoji", async () => {
+  const codigo =
+    'const mensaje="🌡️"; export const medir=(n:number)=>n===NaN?mensaje:"";';
+  const r = await analizar("sensor.ts", codigo);
+  const h = r.hallazgos.find((h) => h.regla.endsWith("/useIsNan"));
+  assert(h);
+  assert.equal(h.motor, "Biome");
+  assert(codigo.slice(h.desde, h.hasta).includes("NaN"));
+  assert.equal(h.columna, h.desde + 1);
+});
+test("el caso de inventario conserva el sentido del faltante y elimina el local literal", async () => {
+  const { ruta, codigo } = ejemplos.find((e) => e.ruta === "Inventario.java");
+  const r = await analizar(ruta, codigo);
+  assert.equal(r.hallazgos.length, 2);
+  assert.equal(r.pendientes.length, 0);
+  assert(!r.propuesta.includes("temporal"));
+  assert(r.propuesta.includes("contado < registrado"));
+  assert.equal(applyPatch(codigo, r.parche), r.propuesta);
+});

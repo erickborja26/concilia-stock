@@ -46,4 +46,11 @@ def registrar(nombre, invitados=[]):
 }
 `,
   },
+  {
+    ruta: "informe.py",
+    codigo: `def saludo():
+    print(f"listo");
+    return sin_definir
+`,
+  },
 ];

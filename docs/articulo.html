@@ -2,14 +2,19 @@
 <html lang="es">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#1e3130" />
-    <title>Metodología · Código Claro</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Arquitectura, reglas y resultados de Código Claro, un analizador de código que ejecuta Biome, Ruff y herramientas Java en el navegador."
+    />
+    <title>
+      Cómo Código Claro analiza y corrige código · Artículo del proyecto
+    </title>
     <link rel="icon" href="icono.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="estilos.css" />
   </head>
   <body>
-    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <a class="salto" href="#contenido">Saltar al artículo</a>
     <header>
       <div class="envoltura cabecera">
         <a class="marca" href="./"
@@ -17,7 +22,7 @@
         >
         <nav aria-label="Principal">
           <a href="./">Analizador</a
-          ><a href="articulo.html" aria-current="page">Metodología</a
+          ><a href="articulo.html" aria-current="page">Artículo</a
           ><a href="https://github.com/erickborja26/concilia-stock"
             >GitHub ↗</a
           >
@@ -25,139 +30,263 @@
       </div>
     </header>
     <main class="envoltura articulo" id="contenido">
-      <h1>Metodología del laboratorio</h1>
-      <p class="bajada">
-        Un procedimiento repetible para revisar proyectos de distintos dominios
-        y justificar cada cambio con evidencia.
-      </p>
-      <h2>1. Documentar la procedencia</h2>
-      <p>
-        El responsable selecciona el archivo y registra su declaración en
-        <strong>Procedencia IA</strong>. Si hubo asistencia, identifica la
-        herramienta, la función afectada, el prompt y qué aceptó o rechazó.
-        Vincula el commit o el historial de edición si está disponible. Si falta
-        información, conserva la categoría «indeterminada». Los nombres, los
-        comentarios y el estilo admiten múltiples explicaciones. Una declaración
-        sin respaldo sigue siendo una declaración.
-      </p>
-      <details open>
-        <summary>Prompt para revisar procedencia</summary>
-        <blockquote>
-          Actúa como revisor de procedencia. Recibirás el archivo o diff, la
-          declaración del autor y las evidencias disponibles. Extrae por archivo
-          la herramienta declarada, el alcance, el respaldo verificable y la
-          decisión humana. Distingue asistencia declarada, ausencia de
-          asistencia declarada y procedencia indeterminada. Si falta respaldo,
-          indica qué falta. Formula una pregunta sobre una decisión concreta que
-          el autor pueda explicar. Omite inferencias basadas en el estilo.
-        </blockquote>
-        <p>
-          Este prompt pide evidencia rastreable y explicita cómo tratar la
-          incertidumbre. Registra la respuesta y la decisión del responsable
-          junto al código.
+      <article>
+        <h1>Cómo Código Claro revisa y corrige código en el navegador</h1>
+        <p class="bajada">
+          Un nombre sin definir y un punto y coma innecesario pueden aparecer en
+          la misma función. Una herramienta puede retirar el segundo. Para
+          resolver el primero hace falta saber qué valor debía devolver el
+          programa. Código Claro hace visible esa diferencia en cada revisión.
         </p>
-      </details>
-      <h2>2. Verificar errores y riesgos</h2>
-      <p>
-        El motor elige la gramática por extensión y analiza el árbol sintáctico
-        con Lezer. Cada hallazgo incluye la regla, la línea y la columna. Una
-        sintaxis inválida bloquea la propuesta. JSON recibe además validación
-        estricta. Las reglas señalan, entre otros casos, un divisor literal
-        cero, claves JSON repetidas, valores mutables predeterminados en Python,
-        la devolución inmediata de una variable sin inicializar en Java o
-        JavaScript y algunos usos de evaluación dinámica, asignación de HTML o
-        ejecución de procesos.
-      </p>
-      <details>
-        <summary>Prompt para diseñar pruebas</summary>
-        <blockquote>
-          Recibirás el requisito, el lenguaje, el diff y los hallazgos del
-          analizador. Para cada hallazgo indica regla y ubicación, precondición,
-          comportamiento esperado y una corrección defensiva. Diseña una prueba
-          normal, una de límite y una de entrada inválida con resultados
-          esperados. Distingue las pruebas propuestas de las ejecutadas. Señala
-          qué sigue sin verificar y qué decisión de negocio necesita
-          confirmación.
-        </blockquote>
         <p>
-          Comparar salidas esperadas y observadas permite descubrir fallos
-          lógicos que el análisis estático no puede observar. Ejecuta en el
-          entorno del proyecto sus pruebas de confianza, compilación y controles
-          de dependencias según el stack. Conserva el comando, la versión y el
-          resultado.
+          El producto recibe archivos reales de distintos proyectos, localiza
+          fallos y propone un texto que el usuario puede descargar. Los
+          originales se mantienen en memoria junto a la propuesta. El informe
+          conserva el archivo, la regla, su ubicación y los hallazgos que
+          persisten después del cambio.
         </p>
-      </details>
-      <h2>3. Corregir malas prácticas</h2>
-      <p>
-        El análisis identifica condicionales que repiten una comparación
-        booleana, variables locales sin otra referencia visible, capturas vacías
-        o generales e igualdad con conversión implícita. La corrección
-        automática simplifica comparaciones inequívocas y aplica Prettier a
-        JavaScript, JSX, TypeScript, TSX y JSON cuando es compatible. En Java y
-        Python solo aplica las transformaciones estructurales admitidas. También
-        puede retirar una declaración local sin usos en JavaScript o Java cuando
-        ocupa una línea propia, tiene un inicializador literal admitido y
-        precede inmediatamente a un retorno. El motor vuelve a analizar el texto
-        propuesto antes de presentarlo.
-      </p>
-      <details>
-        <summary>Prompt para refactorizar y validar</summary>
-        <blockquote>
-          Actúa como revisor de mantenimiento. Recibirás el código, su contrato,
-          los hallazgos y las pruebas disponibles. Propón el diff mínimo que
-          conserve la API y los resultados observables. Para cada edición
-          vincula la regla, la ubicación y una prueba de regresión. Señala
-          posibles efectos de inicializadores, accesos por reflexión o
-          decisiones pendientes. Si no hay evidencia suficiente para borrar o
-          cambiar comportamiento, deja el hallazgo para revisión humana.
-        </blockquote>
         <p>
-          Vincular cada edición a un contrato y a una prueba ayuda a evitar que
-          una limpieza elimine efectos necesarios. Compara la pestaña Corrección
-          con el original y descarga el parche o el archivo propuesto.
+          <a class="art-cta" href="./?ejemplo=informe.py"
+            >Probar el ejemplo en Python →</a
+          >
         </p>
-      </details>
-      <h2>Reproducir y evaluar</h2>
-      <ol>
-        <li>
-          Selecciona <strong>calificaciones.js</strong> en Ejemplos. El
-          condicional de <code>aprueba</code> se puede simplificar. El motor
-          también retira la variable sin uso <code>curso</code>. La igualdad en
-          <code>coincide</code> queda para decisión del responsable. Comprueba
-          los tres hallazgos iniciales y el único pendiente.
-        </li>
-        <li>
-          Abre <strong>agenda.py</strong> para probar otro dominio. El
-          condicional de <code>sin_reserva</code> se simplifica. El valor
-          compartido de <code>invitados</code> requiere decidir el
-          comportamiento esperado entre llamadas.
-        </li>
-        <li>
-          Carga tus propios archivos o carpeta. Exporta el informe JSON y el
-          parche. Compara por archivo el número de hallazgos antes y después,
-          los corregidos y los pendientes por regla. Calcula el porcentaje de
-          pruebas aprobadas sobre las ejecutadas y registra las omisiones por
-          separado.
-        </li>
-        <li>
-          Antes de integrar, confirma el comportamiento con las pruebas del
-          proyecto, revisa los hallazgos de seguridad, documenta las excepciones
-          aceptadas y registra la decisión de procedencia. Una revisión estática
-          sin avisos solo describe la cobertura de las reglas activas.
-        </li>
-      </ol>
-      <p>
-        Los prompts se ejecutan manualmente en la herramienta de IA que elija el
-        equipo. El analizador web procesa los archivos localmente y su motor
-        funciona sin servicios de IA, ejecución del código cargado ni envío de
-        las fuentes a terceros.
-      </p>
-      <p><a href="./">Volver al analizador</a></p>
+        <h2>Qué analiza cada herramienta</h2>
+        <table>
+          <caption>
+            Motores incluidos en esta versión
+          </caption>
+          <thead>
+            <tr>
+              <th>Fuentes</th>
+              <th>Herramienta</th>
+              <th>Trabajo que realiza</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>JavaScript, JSX, TypeScript, TSX y JSON</th>
+              <td>Biome 2.6.9</td>
+              <td>
+                Analiza la sintaxis, ejecuta su perfil recomendado y aplica las
+                correcciones clasificadas como seguras y el formato del
+                lenguaje.
+              </td>
+            </tr>
+            <tr>
+              <th>Python</th>
+              <td>Ruff 0.17.6</td>
+              <td>
+                Revisa nombres, expresiones, errores probables y patrones de
+                seguridad. Código Claro selecciona ediciones léxicas y después
+                aplica el formateador de Ruff.
+              </td>
+            </tr>
+            <tr>
+              <th>Java</th>
+              <td>Lezer y Prettier con prettier-plugin-java 2.6.7</td>
+              <td>
+                Lezer aporta la estructura sobre la que operan las reglas de
+                Código Claro. El complemento de Prettier interpreta la unidad
+                Java y normaliza su presentación.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Las reglas propias completan las herramientas anteriores en casos
+          concretos. Por ejemplo, comprueban si una comparación que ya devuelve
+          un booleano se ha envuelto en un condicional redundante. En JSON se
+          preservan las claves repetidas y la representación de los números al
+          preparar la propuesta. Elegir cuál de dos valores contradictorios es
+          correcto corresponde a quien conoce el contrato de los datos.
+        </p>
+        <h2>Del archivo al parche</h2>
+        <ol>
+          <li>
+            <strong>Entrada.</strong> El usuario pega código, selecciona un
+            lenguaje o carga archivos y carpetas. La interfaz admite hasta 64
+            archivos UTF-8 de 192 KiB cada uno e identifica las omisiones de la
+            carga.
+          </li>
+          <li>
+            <strong>Diagnóstico.</strong> Un proceso de trabajo del navegador
+            selecciona el motor por extensión. Biome y Ruff se cargan en
+            WebAssembly desde el propio sitio. Cada motor entrega reglas y
+            posiciones que la interfaz convierte en líneas y columnas del
+            editor.
+          </li>
+          <li>
+            <strong>Propuesta.</strong> La herramienta combina cambios
+            estructurales conservadores con el formateo. Por ejemplo, puede
+            retirar una declaración local literal sin referencias visibles en un
+            caso acotado. Conserva inicializadores con posibles efectos. Una
+            entrada con errores de sintaxis queda disponible para corrección
+            manual.
+          </li>
+          <li>
+            <strong>Segunda revisión.</strong> Cuando cambia el texto, el
+            analizador vuelve a inspeccionarlo. El usuario puede comparar el
+            parche, localizar lo pendiente y descargar el código o el informe
+            JSON. El parche conjunto conserva las rutas de los archivos
+            cargados.
+          </li>
+        </ol>
+        <h2>Una corrección reproducible</h2>
+        <p>
+          Pega esta función como Python y pulsa
+          <strong>Analizar proyecto</strong>. Ruff identifica
+          <code>F541</code> en la cadena, <code>E703</code> al final de esa
+          línea y <code>F821</code> en el retorno.
+        </p>
+        <div class="comparacion">
+          <section>
+            <h3>Original</h3>
+            <pre><code>def saludo():
+    print(f"listo");
+    return sin_definir</code></pre>
+          </section>
+          <section>
+            <h3>Propuesta</h3>
+            <pre><code>def saludo():
+    print("listo")
+    return sin_definir</code></pre>
+          </section>
+        </div>
+        <p>
+          El resultado sigue teniendo un nombre sin definir. El revisor debe
+          decidir si la función debía devolver un valor, recibirlo como
+          parámetro o limitarse a imprimir. El informe conserva
+          <code>F821</code> para que esa decisión llegue a la siguiente
+          revisión.
+        </p>
+        <table>
+          <caption>
+            Resultados reproducibles con los ejemplos de la página
+          </caption>
+          <thead>
+            <tr>
+              <th>Archivo</th>
+              <th>Iniciales</th>
+              <th>Pendientes</th>
+              <th>Qué queda por decidir</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>
+                <a href="./?ejemplo=calificaciones.js">calificaciones.js</a>
+              </th>
+              <td>3</td>
+              <td>1</td>
+              <td>Si la igualdad debe aceptar conversión de tipos.</td>
+            </tr>
+            <tr>
+              <th><a href="./?ejemplo=agenda.py">agenda.py</a></th>
+              <td>2</td>
+              <td>1</td>
+              <td>
+                Si la lista predeterminada debe compartirse entre llamadas.
+              </td>
+            </tr>
+            <tr>
+              <th><a href="./?ejemplo=informe.py">informe.py</a></th>
+              <td>3</td>
+              <td>1</td>
+              <td>Qué valor debe devolver la función.</td>
+            </tr>
+            <tr>
+              <th><a href="./?ejemplo=Inventario.java">Inventario.java</a></th>
+              <td>2</td>
+              <td>0</td>
+              <td>
+                La comparación conserva el sentido del faltante. Su contrato se
+                comprueba con pruebas de negocio.
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a href="./?ejemplo=preferencias.json">preferencias.json</a>
+              </th>
+              <td>1</td>
+              <td>1</td>
+              <td>Cuál es el valor válido de la clave repetida.</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2>El inventario Java como caso de uso</h2>
+        <p>
+          El antecedente del proyecto comparaba las existencias registradas con
+          el conteo físico. En aquella implementación, 28 pruebas pasaron y
+          SonarQube midió un 95,5 % de cobertura de líneas. Al invertir el signo
+          de la diferencia fallaron cuatro pruebas. Otra variante mantuvo las 28
+          pruebas correctas pero activó <code>java:S1481</code> por una variable
+          sin uso. Estos resultados pertenecen al inventario histórico. La
+          versión web actual reproduce el problema de mantenimiento en un
+          ejemplo pequeño que cualquiera puede editar.
+          <a
+            href="https://github.com/erickborja26/concilia-stock/blob/eb168f9/docs/evidencia/integracion.json"
+            >Consultar evidencia del inventario</a
+          >.
+        </p>
+        <h2>Cómo interpretar el informe</h2>
+        <p>
+          Los conteos representan hallazgos de las reglas activas por archivo.
+          Un resultado de cero pendientes indica que esas reglas dejaron de
+          señalar problemas en esa entrada. Para verificar contratos,
+          dependencias, inferencia de tipos entre módulos o comportamiento en
+          ejecución, el equipo necesita compilar y ejecutar las pruebas del
+          proyecto. Código Claro procesa las fuentes como datos y mantiene el
+          código introducido en la pestaña. La procedencia de IA se registra
+          mediante una declaración y evidencia opcional.
+        </p>
+        <details>
+          <summary>Preguntas para una revisión asistida por IA</summary>
+          <blockquote>
+            Revisa la declaración del autor y la evidencia aportada. Identifica
+            qué herramienta intervino, en qué archivo y qué decidió la persona
+            responsable. Registra como indeterminada cualquier procedencia sin
+            declaración suficiente.
+          </blockquote>
+          <blockquote>
+            Para cada hallazgo, identifica el requisito afectado y diseña una
+            prueba de límite con entrada y salida esperadas. Distingue las
+            pruebas propuestas de las ejecutadas.
+          </blockquote>
+          <blockquote>
+            Compara el original y el parche. Explica qué efecto observable
+            conserva cada cambio y qué decisión de negocio queda abierta. Indica
+            cuándo conviene rechazar la propuesta.
+          </blockquote>
+        </details>
+        <h2>Referencias técnicas</h2>
+        <ul>
+          <li>
+            <a href="https://biomejs.dev/linter/"
+              >Biome · reglas y correcciones</a
+            >
+          </li>
+          <li>
+            <a href="https://docs.astral.sh/ruff/linter/"
+              >Ruff · selección de reglas y seguridad de las correcciones</a
+            >
+          </li>
+          <li>
+            <a href="https://github.com/jhipster/prettier-java"
+              >Prettier Java · parser y formateador</a
+            >
+          </li>
+          <li>
+            <a href="https://lezer.codemirror.net/docs/guide/"
+              >Lezer · análisis sintáctico y recuperación de errores</a
+            >
+          </li>
+        </ul>
+      </article>
     </main>
     <footer>
       <div class="envoltura pie">
-        <span>Código Claro · Laboratorio de calidad de software</span
-        ><a href="motor/LICENCIAS.txt">Licencias del motor</a>
+        <span>Código Claro · Análisis estático de código</span
+        ><a href="./">Abrir el analizador ↗</a>
       </div>
     </footer>
   </body>

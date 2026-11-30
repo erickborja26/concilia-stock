@@ -557,4 +557,10 @@ for (const [i, t] of tabs.entries()) {
     otro.focus();
   };
 }
-ejemplo(0);
+const solicitado = new URLSearchParams(location.search).get("ejemplo");
+ejemplo(
+  Math.max(
+    0,
+    ejemplos.findIndex((e) => e.ruta === solicitado),
+  ),
+);
