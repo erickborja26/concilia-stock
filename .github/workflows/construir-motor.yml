@@ -19,3 +19,8 @@ jobs:
           path: |
             docs/motor
             package-lock.json
+      - run: npm pack --silent prettier@3.6.2 --pack-destination "$RUNNER_TEMP"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: herramienta-de-formato
+          path: ${{ runner.temp }}/prettier-*.tgz
