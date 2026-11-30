@@ -33,6 +33,19 @@ api=(curl --fail-with-body --silent --show-error --max-time 30)
 "${api[@]}" -u "admin:$clave" -X POST "$host/api/projects/create" \
     --data-urlencode "project=$proyecto" --data-urlencode name=ConciliaStock \
     --data-urlencode visibility=private >/dev/null
+# El laboratorio conserva el perfil base y activa la regla de su caso de calibración.
+perfil="ConciliaStock Java"
+perfiles="$host/api/qualityprofiles"
+admin_api=("${api[@]}" -u "admin:$clave")
+base=$("${admin_api[@]}" -G "$perfiles/search" --data-urlencode language=java \
+    --data-urlencode defaults=true | jq -er '.profiles[] | select(.isDefault) | .key')
+perfil_id=$("${admin_api[@]}" -X POST "$perfiles/copy" --data-urlencode "fromKey=$base" \
+    --data-urlencode "toName=$perfil" | jq -er .key)
+"${admin_api[@]}" -X POST "$perfiles/activate_rule" --data-urlencode "key=$perfil_id" \
+    --data-urlencode rule=java:S1481 >/dev/null
+"${admin_api[@]}" -X POST "$perfiles/add_project" --data-urlencode language=java \
+    --data-urlencode "qualityProfile=$perfil" --data-urlencode "project=$proyecto" >/dev/null
+
 token=$("${api[@]}" -u "admin:$clave" -X POST "$host/api/user_tokens/generate" \
     --data-urlencode name=analisis-laboratorio --data-urlencode type=PROJECT_ANALYSIS_TOKEN \
     --data-urlencode "projectKey=$proyecto" | jq -er .token)
