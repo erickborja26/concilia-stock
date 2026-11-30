@@ -36,4 +36,14 @@ def registrar(nombre, invitados=[]):
     codigo: `{"tema":"claro","idioma":"es","tema":"oscuro"}
 `,
   },
+  {
+    ruta: "Inventario.java",
+    codigo: `class Inventario {
+    static boolean hayFaltante(int registrado, int contado) {
+        int temporal = 5;
+        return contado < registrado ? true : false;
+    }
+}
+`,
+  },
 ];

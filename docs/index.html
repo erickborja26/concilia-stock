@@ -21,7 +21,7 @@
         >
         <nav aria-label="Principal">
           <a aria-current="page" href="./">Analizador</a
-          ><a href="articulo.html">Metodología</a
+          ><a href="articulo.html">Artículo</a
           ><a href="https://github.com/erickborja26/concilia-stock"
             >GitHub ↗</a
           >
@@ -33,8 +33,8 @@
         <div>
           <h1>Analizador de código</h1>
           <p>
-            Revisa errores, riesgos y malas prácticas. Compara la propuesta con
-            tu código original.
+            Pega tu código o carga una carpeta. Revisa los hallazgos y descarga
+            una propuesta verificada con el analizador de tu lenguaje.
           </p>
         </div>
         <span class="local"><i></i> Análisis local</span>
@@ -76,7 +76,11 @@
               <span class="icono" aria-hidden="true">〈〉</span>
               <h2 id="titulo-editor">Código original</h2>
             </div>
-            <span class="pastilla" id="idioma"></span>
+            <select
+              id="idioma"
+              aria-label="Lenguaje del archivo"
+              title="Cambiar el lenguaje del archivo"
+            ></select>
           </div>
           <div class="editor">
             <div class="lineas" id="lineas" aria-hidden="true"></div>
@@ -92,9 +96,7 @@
           </div>
           <div class="editor-pie">
             <span id="tamano"></span
-            ><button class="primario" id="analizar">
-              <span aria-hidden="true">▶</span> Analizar proyecto
-            </button>
+            ><button class="primario" id="analizar">Analizar proyecto</button>
           </div>
         </section>
         <section class="panel resultados" aria-labelledby="titulo-resultado">
@@ -137,6 +139,7 @@
             aria-labelledby="t-hallazgos"
             class="detalle"
           >
+            <p class="sutil" id="herramienta" hidden></p>
             <div id="hallazgos"></div>
           </div>
           <div
@@ -192,7 +195,9 @@
       <section class="informe" aria-label="Resultados del proyecto">
         <div>
           <h2>Informe del proyecto</h2>
-          <p id="estado-proyecto" aria-live="polite">Preparando el ejemplo…</p>
+          <p id="estado-proyecto" aria-live="polite">
+            Preparando el analizador…
+          </p>
         </div>
         <div class="grupo">
           <button id="parche" disabled>Descargar parche</button
@@ -207,13 +212,13 @@
     </main>
     <footer>
       <div class="envoltura pie">
-        <span>Código Claro · Laboratorio de calidad de software</span
-        ><a href="articulo.html">Consultar reglas y metodología ↗</a>
+        <span>Código Claro · Análisis estático de código</span
+        ><a href="articulo.html">Leer el artículo del proyecto ↗</a>
       </div>
     </footer>
     <dialog id="dialogo">
       <form id="crear">
-        <h2>Nuevo archivo</h2>
+        <h2>Pegar código en un archivo nuevo</h2>
         <label for="nombre">Nombre con extensión</label
         ><input id="nombre" required value="ejemplo.js" autocomplete="off" />
         <p id="error-nombre" role="alert"></p>

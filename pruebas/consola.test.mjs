@@ -26,7 +26,7 @@ test("CLI de proyecto con salida JSON, parche aplicable y originales intactos", 
   const parche = cli(dir, "--patch");
   assert.equal(parche.status, 1);
   const propuesta = applyPatch(original, parche.stdout);
-  assert.equal(propuesta, "def libre(x):\n    return (x is None)\n");
+  assert.equal(propuesta, "def libre(x):\n    return x is None\n");
   assert.equal(await readFile(fichero, "utf8"), original);
   await writeFile(fichero, propuesta);
   assert.equal(cli(dir).status, 0);

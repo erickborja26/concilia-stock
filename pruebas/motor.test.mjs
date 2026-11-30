@@ -11,7 +11,7 @@ for (const [i, [iniciales, pendientes]] of [
   [2, 0],
   [1, 1],
 ].entries()) {
-  test("Ejemplo de laboratorio: " + ejemplos[i].ruta, async () => {
+  test("Ejemplo reproducible: " + ejemplos[i].ruta, async () => {
     const { ruta, codigo } = ejemplos[i],
       r = await analizar(ruta, codigo);
     assert.equal(r.hallazgos.length, iniciales);
@@ -44,7 +44,9 @@ test("reglas de sintaxis bloquean la propuesta aunque haya otros hallazgos", asy
   ]) {
     const r = await analizar(ruta, codigo);
     assert(
-      r.hallazgos.some((h) => h.regla === "SIN-01"),
+      r.hallazgos.some((h) =>
+        ["SIN-01", "parse", "invalid-syntax", "java/parse"].includes(h.regla),
+      ),
       ruta,
     );
     assert.equal(r.propuesta, codigo);
@@ -78,13 +80,20 @@ test("un inicializador con efectos y el comentario de una declaración se conser
       "function f(){\n  " + declaracion + "\n  return 2;\n}\n",
     );
     assert(r.propuesta.includes("const tmp"));
-    assert(r.hallazgos.some((h) => h.regla === "CAL-02" && !h.automatica));
+    assert(
+      r.hallazgos.some(
+        (h) => h.regla.endsWith("noUnusedVariables") && !h.automatica,
+      ),
+    );
   }
 });
 test("las comparaciones encadenadas y la igualdad sobrecargable en Python no se simplifican", async () => {
   for (const expr of ["a < b is None", "a == b"]) {
     const codigo = "def f(a,b):\n    return True if " + expr + " else False\n";
-    assert.equal((await analizar("m.py", codigo)).propuesta, codigo);
+    assert.equal(
+      (await analizar("m.py", codigo)).propuesta,
+      codigo.replace("a,b", "a, b"),
+    );
   }
 });
 test("una clave repetida se reconoce a pesar de los escapes y conserva ambos valores", async () => {
@@ -97,10 +106,10 @@ test("una clave repetida se reconoce a pesar de los escapes y conserva ambos val
 test("sintaxis de TypeScript y TSX", async () => {
   for (const [ruta, codigo] of [
     ["x.ts", "export const ok=(x:number)=>x>2?true:false"],
-    ["x.tsx", "const V=(x:{n:number})=><b>{x.n>0?true:false}</b>"],
+    ["x.tsx", "export const V=(x:{n:number})=><b>{x.n>0?true:false}</b>"],
   ]) {
     const r = await analizar(ruta, codigo);
-    assert.equal(r.hallazgos[0].regla, "CAL-01");
+    assert.equal(r.hallazgos[0].regla, "lint/complexity/noUselessTernary");
     assert.equal(r.pendientes.length, 0);
     assert.equal(r.nota, "");
   }
@@ -110,16 +119,20 @@ test("riesgos están localizados en nodos de código, sin interpretar texto ni c
     '// eval(foo)\r\nconst t = "dato.innerHTML = valor";\r\neval(entrada);\r\ncontenedor.innerHTML = texto;\r\n';
   const r = await analizar("x.js", codigo);
   assert.deepEqual(
-    r.hallazgos.map((h) => [h.regla, h.linea, h.columna]),
+    r.hallazgos
+      .filter((h) => h.tipo === "Seguridad")
+      .map((h) => [h.regla, h.linea, h.columna]),
     [
-      ["SEG-01", 3, 1],
+      ["lint/security/noGlobalEval", 3, 1],
       ["SEG-02", 4, 1],
     ],
   );
-  assert.equal(r.pendientes.length, 2);
+  assert.equal(r.pendientes.filter((h) => h.tipo === "Seguridad").length, 2);
   assert.equal(
-    (await analizar("x.py", "exec(texto)")).hallazgos[0].regla,
-    "SEG-01",
+    (await analizar("x.py", "exec(texto)")).hallazgos.find(
+      (h) => h.tipo === "Seguridad",
+    ).regla,
+    "S102",
   );
   assert.equal(
     (
@@ -147,7 +160,9 @@ test("divide por cero, variable devuelta sin inicializar y captura vacía", asyn
 test("entradas vacías, límites, extensiones y exclusiones", async () => {
   assert.deepEqual((await analizar("m.py", "")).hallazgos, []);
   assert(
-    (await analizar("m.json", "")).hallazgos.some((h) => h.regla === "SIN-01"),
+    (await analizar("m.json", "")).hallazgos.some((h) =>
+      ["SIN-01", "parse", "invalid-syntax", "java/parse"].includes(h.regla),
+    ),
   );
   await assert.rejects(analizar("m.rs", ""), /Extensión/);
   await assert.rejects(analizar("m.js", "\0"), /texto/);

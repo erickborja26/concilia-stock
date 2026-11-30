@@ -1,13 +1,14 @@
 name: Verificar el analizador
 on:
   push:
-    branches: [main, desarrollo/analizador-generico]
+    branches: [main, desarrollo/analizador-generico, publicar/motores-web]
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   motor:
+    if: github.ref != 'refs/heads/publicar/motores-web'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -17,3 +18,21 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: git diff --exit-code -- docs/motor
+
+  empaquetar:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/publicar/motores-web'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Guardar los motores reproducibles en la rama de publicación
+        run: |
+          git add -- docs/motor
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Distribuir los motores web compilados'
+            git push origin HEAD:refs/heads/publicar/motores-web
+          fi

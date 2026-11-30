@@ -34,7 +34,7 @@ function archivo(codigo, ejemplo = false) {
     error: "",
     origen: ejemplo ? "asistida" : "indeterminada",
     evidencia: ejemplo
-      ? "Ejemplo didáctico preparado con asistencia de IA para el laboratorio Código Claro."
+      ? "Ejemplo didáctico preparado con asistencia de IA para Código Claro."
       : "",
   };
 }
@@ -50,7 +50,7 @@ function mostrarArchivo(nombre) {
   el("codigo").scrollTop = el("lineas").scrollTop = 0;
   el("origen").value = item.origen;
   el("evidencia").value = item.evidencia;
-  el("idioma").textContent = nombres[lenguajeDe(ruta)];
+  el("idioma").value = lenguajeDe(ruta);
   metricas();
   mostrarResultado();
 }
@@ -136,6 +136,10 @@ function fichas(items, navegar = true) {
 function mostrarResultado() {
   const item = proyecto.get(ruta),
     r = item.resultado;
+  el("herramienta").hidden = !r;
+  el("herramienta").textContent = r
+    ? "Herramientas: " + r.motor + " · Revisión estructural de Código Claro"
+    : "";
   el("resumen").textContent = r
     ? cantidad(r.hallazgos.length, "hallazgo", "hallazgos")
     : "Sin analizar";
@@ -161,7 +165,11 @@ function mostrarResultado() {
         ]),
   );
   const cambios = r && r.original !== r.propuesta;
-  el("opciones-cambio").hidden = !cambios;
+  el("opciones-cambio").hidden = !r || (!cambios && !!r.pendientes.length);
+  el("descargar-codigo").textContent = cambios
+    ? "Descargar código corregido"
+    : "Descargar código revisado";
+  if (r && !cambios) el("vista").value = "codigo";
   el("balance").textContent = !r
     ? mensaje
     : [
@@ -181,7 +189,7 @@ function mostrarResultado() {
       ]
         .filter(Boolean)
         .join(" ");
-  if (cambios) mostrarPropuesta();
+  if (r) mostrarPropuesta();
   const restantes = el("pendientes");
   restantes.replaceChildren();
   if (r?.pendientes.length)
@@ -239,7 +247,7 @@ function procesar(datos) {
         abortar(
           "El archivo excedió el tiempo de análisis. Divídelo y vuelve a intentar.",
         ),
-      30000,
+      120000,
     );
     cancelarTrabajo = () => abortar("Análisis interrumpido por una edición.");
     trabajador.onerror = () =>
@@ -380,6 +388,7 @@ el("informe").onclick = () => {
       ...(r
         ? {
             idioma: r.idioma,
+            motor: r.motor,
             hallazgos: r.hallazgos,
             pendientes: r.pendientes,
             formato: r.formato,
@@ -391,7 +400,7 @@ el("informe").onclick = () => {
   });
   descargar(
     "informe-calidad.json",
-    JSON.stringify({ version: 1, omitidos: omisiones, archivos }, null, 2),
+    JSON.stringify({ version: 2, omitidos: omisiones, archivos }, null, 2),
     "application/json",
   );
 };
@@ -433,6 +442,42 @@ el("codigo").onscroll = () => {
   el("lineas").scrollTop = el("codigo").scrollTop;
 };
 el("analizar").onclick = analizarProyecto;
+const extensiones = {
+  javascript: "js",
+  jsx: "jsx",
+  typescript: "ts",
+  tsx: "tsx",
+  python: "py",
+  java: "java",
+  json: "json",
+};
+for (const [idioma, nombre] of Object.entries(nombres))
+  el("idioma").add(new Option(nombre, idioma));
+el("idioma").onchange = () => {
+  const nombre = ruta.replace(
+    /\.[^.]+$/,
+    "." + extensiones[el("idioma").value],
+  );
+  if (proyecto.has(nombre)) {
+    el("idioma").value = lenguajeDe(ruta);
+    aviso(
+      "Ya existe otro archivo con ese nombre. Crea un archivo nuevo para usar ese lenguaje.",
+    );
+    return;
+  }
+  carga++;
+  detener();
+  const item = proyecto.get(ruta);
+  item.resultado = null;
+  item.error = "";
+  item.ejemplo = false;
+  proyecto.delete(ruta);
+  proyecto.set(nombre, item);
+  mostrarArchivo(nombre);
+  aviso(
+    "Archivo preparado para analizar como " + nombres[lenguajeDe(nombre)] + ".",
+  );
+};
 el("archivos").onchange = (e) => mostrarArchivo(e.target.value);
 el("vista").onchange = mostrarPropuesta;
 for (const [i, e] of ejemplos.entries())
