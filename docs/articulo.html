@@ -3,15 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="author" content="Proyecto Código Claro" />
+    <meta name="author" content="Erick Gustavo Borja Loyola" />
+    <meta name="citation_author" content="Erick Gustavo Borja Loyola" />
+    <meta
+      name="citation_title"
+      content="Auditoría de código con análisis estático, inteligencia artificial y pruebas"
+    />
+    <meta name="citation_publication_date" content="2026/11/29" />
     <meta name="theme-color" content="#1e3130" />
     <meta
       name="description"
-      content="Estudio técnico de la corrección estática en Código Claro, con una evaluación reproducible de diez archivos, SonarQube local y tres prompts para diagnosticar, corregir y verificar código con IA."
+      content="Método de auditoría de código con Código Claro, SonarQube y revisión asistida por IA. Incluye resultados reproducibles, pruebas de comportamiento y criterios para aceptar cambios."
     />
     <title>
-      Código Claro: evaluación de correcciones estáticas en el navegador ·
-      Artículo técnico
+      Auditoría de código con análisis estático, inteligencia artificial y
+      pruebas
     </title>
     <link rel="icon" href="icono.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="estilos.css" />
@@ -39,16 +45,17 @@
         <div class="portada">
           <p class="tipo">Ingeniería de software · Estudio de caso</p>
           <h1>
-            Código Claro: evaluación de correcciones estáticas en el navegador
+            Auditoría de código con análisis estático, inteligencia artificial y
+            pruebas
           </h1>
           <p class="bajada">
-            Qué puede corregir una herramienta al leer un archivo, qué
-            decisiones pertenecen al autor y cómo contrastar ambas con un
-            análisis local de proyecto y una revisión asistida por IA.
+            Del aviso a la decisión de aceptar un cambio. Un estudio con Código
+            Claro y SonarQube sobre cómo verificar las correcciones de un
+            analizador o de un asistente de IA.
           </p>
           <p class="firma">
-            Proyecto Código Claro <span>·</span>
-            <time datetime="2026-11-30">30 de noviembre de 2026</time>
+            Por Erick Gustavo Borja Loyola <span aria-hidden="true">·</span>
+            <time datetime="2026-11-29">29 de noviembre de 2026</time>
           </p>
           <p class="acciones">
             <a href="articulo-codigo-claro.pdf" download
@@ -60,36 +67,36 @@
         <section class="resumen">
           <h2>Resumen</h2>
           <p>
-            Código Claro integra analizadores de JavaScript, TypeScript, Python,
-            Java y JSON en una aplicación estática que conserva el original y
-            presenta cada corrección como un parche revisable. Estudiamos cuánto
-            cambia el diagnóstico tras aplicar la propuesta y si una segunda
-            pasada modifica de nuevo el archivo. Se evaluaron seis ejemplos
-            distribuidos con el producto y cuatro módulos de su implementación.
-            En el primer grupo los hallazgos pasaron de 13 a 4. En el segundo,
-            los 24 avisos iniciales permanecieron abiertos. Los seis parches
-            emitidos reconstruyeron exactamente las propuestas y las diez
-            salidas permanecieron estables en una nueva pasada. El contraste
-            muestra la dependencia del resultado respecto del tipo de regla y
-            del conjunto de entradas. La distribución descargable incorpora
-            SonarQube Community Build para contrastar la revisión por archivo
-            con una política de calidad aplicada a un proyecto local. Como
-            extensión metodológica, se presentan tres prompts para diagnosticar
-            un problema, corregirlo y verificar el cambio contra un requisito
-            explícito.
+            ¿Qué evidencia permite aceptar una corrección de código? Este
+            artículo presenta un método de auditoría que relaciona cada hallazgo
+            con un requisito, un cambio revisable y una prueba. Código Claro
+            localiza problemas por archivo y propone parches. SonarQube
+            comprueba las condiciones de calidad configuradas para el proyecto.
+            Tres prompts permiten usar inteligencia artificial para investigar
+            un aviso, preparar una corrección y someterla a revisión. En seis
+            ejemplos, los hallazgos del análisis estático pasaron de 13 a 4. En
+            cuatro módulos de la propia herramienta se mantuvieron los 24 avisos
+            iniciales. Los seis parches reconstruyeron exactamente sus
+            propuestas. En una función que calculaba promedios, las pruebas
+            revelaron que el original descartaba las notas iguales a cero. La
+            corrección pasó los cuatro casos del contrato. Los resultados
+            ilustran por qué el dictamen debe identificar tanto la regla
+            satisfecha como el comportamiento comprobado.
           </p>
           <p class="claves">
-            <strong>Palabras clave</strong> Análisis estático, corrección
-            automática, mantenibilidad, WebAssembly, SonarQube, revisión
-            asistida por IA.
+            <strong>Palabras clave</strong> Auditoría de código, análisis
+            estático, inteligencia artificial, pruebas de software,
+            mantenibilidad, SonarQube.
           </p>
         </section>
         <nav class="indice" aria-label="Secciones del artículo">
-          <a href="#diseno">Diseño</a><a href="#metodo">Método</a
-          ><a href="#resultados">Resultados</a
-          ><a href="#local">Uso local y ZIP</a
-          ><a href="#revision-ia">Prompts de IA</a
-          ><a href="#referencias">Referencias</a>
+          <a href="#diseno">Flujo de auditoría</a>
+          <a href="#metodo">Método</a>
+          <a href="#resultados">Resultados</a>
+          <a href="#local">SonarQube y ZIP</a>
+          <a href="#revision-ia">Prompts de IA</a>
+          <a href="#discusion">Discusión</a>
+          <a href="#referencias">Referencias</a>
         </nav>
 
         <section>
@@ -119,16 +126,30 @@
             de descargarla. <a href="#r3">[3]</a>, <a href="#r4">[4]</a>
           </p>
           <p>
-            Este estudio responde dos preguntas. ¿Cuántos avisos quedan abiertos
-            después de aplicar una propuesta en dos grupos de archivos con
-            finalidades distintas? ¿Puede el usuario reconstruir la propuesta a
-            partir del parche y obtener el mismo texto al revisarla por segunda
-            vez?
+            La pregunta que guía la auditoría es qué hace falta saber para
+            aceptar una corrección. Se examinan tres cuestiones concretas. ¿Qué
+            avisos resuelve el editor y qué parches puede reconstruir el lector?
+            ¿Qué explica el estado de SonarQube cuando una regla del editor
+            sigue abierta? Si la solución depende del significado de los datos,
+            ¿qué prueba permite evaluar la propuesta de la IA? Los ejemplos de
+            Python y del inventario Java se retoman allí donde permiten
+            responder a estas preguntas.
           </p>
         </section>
 
         <section id="diseno">
-          <h2>2. Diseño del analizador</h2>
+          <h2>2. Flujo de auditoría y diseño de Código Claro</h2>
+          <p>
+            La revisión empieza por identificar el archivo, la versión y el
+            comportamiento esperado. El analizador conserva el original y señala
+            el lugar que requiere atención. El revisor puede aceptar un parche
+            mecánico o llevar el hallazgo y su contexto a un asistente de IA.
+            Antes de incorporar la propuesta, comprueba los casos afectados y
+            consulta el perfil de calidad del proyecto cuando corresponde. El
+            registro final vincula el cambio con la evidencia y con los asuntos
+            que quedan abiertos.
+          </p>
+          <h3>Diagnóstico por archivo</h3>
           <p>
             La aplicación selecciona el motor según la extensión o el lenguaje
             indicado en el editor. Un trabajador del navegador procesa el código
@@ -210,7 +231,8 @@
         </section>
 
         <section id="metodo">
-          <h2>3. Materiales y método</h2>
+          <h2>3. Método y criterios de verificación</h2>
+          <h3>Comparación de originales y propuestas</h3>
           <p>
             La unidad de observación fue un archivo. El grupo A incluyó los seis
             ejemplos del selector, sin excluir los que conservaban advertencias.
@@ -255,10 +277,22 @@
               >Ejecución de la suite de regresión</a
             >.
           </p>
+          <h3>Comprobación del proyecto y del comportamiento</h3>
+          <p>
+            Para el proyecto descargable se registraron el perfil de SonarQube,
+            el resultado del <em>Quality Gate</em> y las incidencias abiertas de
+            esa ejecución. Para una corrección funcional se anotaron las salidas
+            esperadas antes de comparar las dos versiones. Esta distinción
+            permite detectar un parche que satisface las pruebas usadas para
+            construirlo y falla ante otra entrada. El antecedente del inventario
+            Java permite además contrastar pruebas funcionales, cobertura y
+            reglas de calidad sobre revisiones identificadas.
+            <a href="#r9">[9]</a>, <a href="#r10">[10]</a>
+          </p>
         </section>
 
         <section id="resultados">
-          <h2>4. Resultados</h2>
+          <h2>4. Resultados del análisis por archivo</h2>
           <table>
             <caption>
               Tabla 2. Hallazgos antes y después de aplicar la propuesta.
@@ -389,65 +423,17 @@
           </p>
         </section>
 
-        <section>
-          <h2>5. Discusión y límites de validez</h2>
-          <p>
-            La diferencia entre los grupos depende tanto de los programas
-            elegidos como de la política de edición. Los ejemplos exhiben
-            patrones para los cuales se diseñaron transformaciones. En la
-            implementación predominan dos recomendaciones que el perfil deja al
-            revisor. Interpretar el 69,2 % como una tasa general de corrección
-            sobrestimaría el rendimiento en este mismo repositorio. Tampoco hay
-            un etiquetado independiente que permita estimar precisión,
-            exhaustividad o falsos negativos.
-          </p>
-          <p>
-            El mismo conjunto de reglas produce el diagnóstico inicial y el
-            posterior. Por ello, la desaparición de una alerta y la estabilidad
-            del segundo parche describen propiedades del proceso. Una batería de
-            pruebas independientes aporta evidencia sobre comportamiento. Smith
-            y colaboradores mostraron, en reparación automática de programas, el
-            riesgo de evaluar un parche exclusivamente con las pruebas que
-            guiaron su construcción. La distinción importa incluso en un sistema
-            de transformaciones acotadas como este. <a href="#r9">[9]</a>
-          </p>
-          <h3>El inventario Java como contraste histórico</h3>
-          <p>
-            En el antecedente ConciliaStock, la versión base superó 28 de 28
-            pruebas, con 85 de 89 líneas cubiertas (95,5 %). Una variante
-            invirtió el signo de la diferencia de existencias: fallaron cuatro
-            pruebas, aunque la cobertura siguió siendo 85 de 89. En otra
-            variante las 28 pruebas pasaron y el Quality Gate indicó OK; un
-            perfil Java configurado para la prueba registró
-            <code>java:S1481</code> y la política adicional del proyecto bloqueó
-            la integración. El primer experimento detecta una regresión
-            funcional; el segundo separa el resultado del gate de una regla
-            adicional de aceptación. Son ejecuciones históricas, independientes
-            de la tabla 2. <a href="#r10">[10]</a>
-          </p>
-          <p>
-            La aplicación web trabaja por archivo y admite hasta 64 fuentes
-            UTF-8 de 192 KiB cada una. La evaluación abarca cuatro lenguajes con
-            ejemplos. TypeScript, JSX y TSX están admitidos por el producto,
-            pero no tienen muestras propias en este conjunto. No se midieron
-            latencia, desempeño en proyectos externos ni detección de
-            vulnerabilidades con un patrón de referencia. Un estudio posterior
-            necesitaría un corpus externo estratificado por lenguaje y la
-            evaluación ciega de los cambios por mantenedores.
-          </p>
-        </section>
-
         <section id="local">
-          <h2>6. Reproducción local y SonarQube</h2>
+          <h2>5. Auditoría del proyecto con SonarQube local</h2>
           <p>
-            El ZIP contiene el editor ya compilado, los diez archivos o sus
-            definiciones, el programa de evaluación, un proyecto de dos archivos
-            y un asistente para Docker Compose. El editor produce los parches;
-            SonarQube analiza la versión del proyecto que el usuario elige
-            guardar en disco. El panel muestra las incidencias del perfil activo
-            y el Quality Gate evalúa sus condiciones sobre código nuevo o
-            global. Los conteos de ambos motores dependen de sus reglas y
-            unidades de análisis. <a href="#r11">[11]</a>,
+            Para auditar una propuesta con SonarQube, el revisor guarda la
+            versión elegida en disco e identifica el proyecto al que pertenece.
+            El ZIP reúne el editor compilado, las entradas de la evaluación, el
+            programa para reproducirla, un proyecto de dos archivos y un
+            asistente para Docker Compose. El panel muestra las incidencias del
+            perfil activo y el Quality Gate evalúa sus condiciones sobre código
+            nuevo o global. Los conteos de ambos motores dependen de sus reglas
+            y unidades de análisis. <a href="#r11">[11]</a>,
             <a href="#r12">[12]</a>
           </p>
           <p class="acciones">
@@ -516,9 +502,11 @@ python local/sonar.py detener</code></pre>
             <em>Sonar way core</em> para Java y Python. El servidor registró
             nueve líneas de código, devolvió <strong>Quality Gate OK</strong> y
             la consulta de incidencias abiertas devolvió una lista vacía. El
-            mismo patrón de lista mutable sí recibió B006 en la revisión con
-            Ruff. Este contraste documenta qué revisó cada configuración y por
-            qué sus resultados pueden diferir.
+            archivo <code>local/ejemplo/agenda.py</code> conserva, sin embargo,
+            un argumento predeterminado mutable que Ruff señala con
+            <code>B006</code>. La
+            <a href="#caso-agenda">prueba de dos registros sucesivos</a> permite
+            determinar si ese hallazgo afecta al usuario.
             <a
               href="https://github.com/erickborja26/concilia-stock/actions/runs/46359653985"
               >Registro de la verificación desde el ZIP</a
@@ -542,24 +530,25 @@ node evaluacion/reproducir.mjs</code></pre>
         </section>
 
         <section id="revision-ia">
-          <h2>7. Revisión y corrección de código con IA</h2>
+          <h2>6. Del hallazgo a una corrección con IA</h2>
           <p>
             Una regla puede señalar una variable sin uso. Determinar si una
             lista debe conservar los ceros exige conocer qué representan sus
             valores. Un asistente conversacional permite formular esa pregunta,
             comparar dos interpretaciones y proponer una corrección que el autor
             pueda revisar. Los siguientes prompts se usan en el asistente que el
-            lector elija. La página ofrece los textos para copiar y el autor
-            decide qué fragmento comparte.
+            lector elija. La página ofrece los textos para copiar. Se puede
+            llevar al primer turno un aviso del editor, una incidencia de
+            SonarQube o una salida inesperada observada por el usuario.
           </p>
           <p>
             El diseño toma dos decisiones de la investigación sobre código
             generado. SWE-bench evalúa cambios frente a incidencias reales cuyo
             contexto puede abarcar varios archivos. Por ello, el primer prompt
-            pide el contrato y permite adjuntar a quien llama a la función. En
-            EvalPlus, añadir casos de prueba descubrió fallos que habían pasado
-            la evaluación original. Por ello, el tercer prompt pide un
-            contraejemplo y deriva sus expectativas del requisito. Ambos
+            pide el contrato y permite adjuntar el código que llama a la
+            función. En EvalPlus, añadir casos de prueba descubrió fallos que
+            habían pasado la evaluación original. Por ello, el tercer prompt
+            pide un contraejemplo y deriva sus expectativas del requisito. Ambos
             trabajos fundamentan el método. La evaluación de diez archivos de la
             sección 4 corresponde a los motores estáticos.
             <a href="#r16">[16]</a>, <a href="#r17">[17]</a>
@@ -789,20 +778,97 @@ assert promedio([0]) == 0</code></pre>
           </p>
         </section>
 
+        <section id="discusion">
+          <h2>7. Interpretación de la evidencia y límites</h2>
+          <h3 id="caso-agenda">Una agenda con dos registros sucesivos</h3>
+          <p>
+            La regla <code>B006</code> y el <em>Quality Gate</em> aprobado
+            plantean una decisión concreta. ¿Qué debe ocurrir cuando se llama
+            dos veces a <code>registrar</code> sin pasarle una lista? Al
+            ejecutar el archivo del ZIP, <code>registrar("Ana")</code> devolvió
+            <code>["Ana"]</code> y la llamada siguiente,
+            <code>registrar("Luis")</code>, devolvió
+            <code>["Ana", "Luis"]</code>. La función reutiliza la lista que creó
+            al definirse.
+          </p>
+          <p>
+            Si cada llamada debe iniciar su propia lista, esa segunda salida
+            demuestra el defecto. El revisor puede entregar al primer prompt la
+            regla, ambas llamadas y el requisito. Para aceptar una propuesta que
+            cree la lista dentro de la función, debe comprobar que dos llamadas
+            sin lista parten de agendas independientes. También debe verificar
+            que, si el usuario proporciona una lista, la función actualiza y
+            devuelve ese mismo objeto. Si, en cambio, el requisito pide una
+            agenda compartida, la decisión exige documentar quién conserva ese
+            estado. La misma alerta conduce a decisiones distintas según el
+            contrato.
+          </p>
+          <h3>Qué se puede concluir de la muestra</h3>
+          <p>
+            La diferencia entre los grupos depende tanto de los programas
+            elegidos como de la política de edición. Los ejemplos exhiben
+            patrones para los cuales se diseñaron transformaciones. En la
+            implementación predominan dos recomendaciones que el perfil deja al
+            revisor. Interpretar el 69,2 % como una tasa general de corrección
+            sobrestimaría el rendimiento en este mismo repositorio. Tampoco hay
+            un etiquetado independiente que permita estimar precisión,
+            exhaustividad o falsos negativos.
+          </p>
+          <p>
+            El mismo conjunto de reglas produce el diagnóstico inicial y el
+            posterior. Por ello, la desaparición de una alerta y la estabilidad
+            del segundo parche describen propiedades del proceso. Una batería de
+            pruebas independientes aporta evidencia sobre comportamiento. Smith
+            y colaboradores mostraron, en reparación automática de programas, el
+            riesgo de evaluar un parche exclusivamente con las pruebas que
+            guiaron su construcción. La distinción importa incluso en un sistema
+            de transformaciones acotadas como este. <a href="#r9">[9]</a>
+          </p>
+          <h3>El inventario Java como contraste histórico</h3>
+          <p>
+            En el antecedente ConciliaStock, la versión base superó 28 de 28
+            pruebas, con 85 de 89 líneas cubiertas (95,5 %). Una variante
+            invirtió el signo de la diferencia de existencias: fallaron cuatro
+            pruebas, aunque la cobertura siguió siendo 85 de 89. En otra
+            variante las 28 pruebas pasaron y el Quality Gate indicó OK; un
+            perfil Java configurado para la prueba registró
+            <code>java:S1481</code> y la política adicional del proyecto bloqueó
+            la integración. El primer experimento detecta una regresión
+            funcional; el segundo separa el resultado del gate de una regla
+            adicional de aceptación. Son ejecuciones históricas, independientes
+            de la tabla 2. <a href="#r10">[10]</a>
+          </p>
+          <p>
+            La aplicación web trabaja por archivo y admite hasta 64 fuentes
+            UTF-8 de 192 KiB cada una. La evaluación abarca cuatro lenguajes con
+            ejemplos. TypeScript, JSX y TSX están admitidos por el producto,
+            pero no tienen muestras propias en este conjunto. No se midieron
+            latencia, desempeño en proyectos externos ni detección de
+            vulnerabilidades con un patrón de referencia. Un estudio posterior
+            necesitaría un corpus externo estratificado por lenguaje y la
+            evaluación ciega de los cambios por mantenedores.
+          </p>
+        </section>
+
         <section>
           <h2>8. Conclusiones</h2>
           <p>
-            El resultado más informativo de la evaluación fue la diferencia
-            entre colecciones: la herramienta retiró nueve avisos en los
-            ejemplos y conservó íntegros los de los módulos de implementación.
-            Un reporte que muestre el original, la propuesta y los pendientes
-            permite decidir si el cambio merece integrarse. Para contrastar esa
-            decisión, la distribución local añade dos evidencias que el lector
-            puede distinguir: el estado de SonarQube para una revisión
-            identificada y el comportamiento observado al ejecutar las pruebas
-            del proyecto. Cuando interviene un asistente de IA, el contrato y
-            las pruebas independientes permiten revisar incluso una propuesta
-            que el analizador estático no produciría.
+            La auditoría permite justificar una decisión incluso cuando las
+            herramientas discrepan. En la agenda, Ruff identificó la lista
+            compartida y SonarQube aprobó el proyecto conforme a su perfil. Hizo
+            falta observar dos llamadas sucesivas y consultar el requisito para
+            decidir si correspondía editar la función. En el promedio, conservar
+            el cero era un requisito explícito y dos casos de prueba
+            distinguieron la propuesta del original.
+          </p>
+          <p>
+            En los archivos evaluados, el editor retiró nueve avisos de los
+            ejemplos y dejó abiertos los 24 de los módulos del producto. Una
+            revisión asistida por IA puede investigar esos pendientes si dispone
+            del contexto. La decisión final debe indicar qué se cambió, qué
+            comportamiento se comprobó y qué queda por resolver. Ese registro
+            permite que otra persona repita la auditoría y cuestione su
+            conclusión.
           </p>
         </section>
 
