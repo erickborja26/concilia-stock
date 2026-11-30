@@ -100,6 +100,74 @@
           preparar la propuesta. Elegir cuál de dos valores contradictorios es
           correcto corresponde a quien conoce el contrato de los datos.
         </p>
+        <h2>Qué ocurre cuando pegas texto libre</h2>
+        <p>
+          El editor empieza vacío. Puedes escribir un fragmento propio o pegar
+          el contenido de un archivo. Tras una breve pausa se analiza el texto.
+          El selector muestra el lenguaje elegido. En el editor inicial, una
+          cabecera inequívoca, como <code>def</code> de Python, permite ajustar
+          la selección. Cambia el selector si el fragmento es ambiguo.
+        </p>
+        <table>
+          <caption>
+            Cuatro entradas para comprobar el diagnóstico en Python
+          </caption>
+          <thead>
+            <tr>
+              <th>Entrada</th>
+              <th>Lectura del analizador</th>
+              <th>Resultado</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>esto no es código</code></td>
+              <td>El parser encuentra una secuencia de palabras inválida.</td>
+              <td>
+                La página marca la línea del error y conserva el original.
+              </td>
+            </tr>
+            <tr>
+              <td><code>hola</code></td>
+              <td>Una palabra puede ser un identificador válido.</td>
+              <td>
+                Indica que falta contexto. En este archivo Ruff también señala
+                el nombre sin definir.
+              </td>
+            </tr>
+            <tr>
+              <td><code>def sumar(x,y)</code></td>
+              <td>
+                Faltan los dos puntos y el cuerpo. Los parámetros carecen de
+                valores concretos.
+              </td>
+              <td>
+                La propuesta completa la cabecera y añade
+                <code>raise NotImplementedError()</code>. El informe mantiene la
+                implementación pendiente.
+              </td>
+            </tr>
+            <tr>
+              <td><code>x = 6 + 7</code></td>
+              <td>
+                En el lado derecho de la asignación hay dos enteros literales.
+              </td>
+              <td>
+                Propone <code>x = 13</code>. Si los operandos son variables,
+                conserva la operación.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          Algunas entradas que parecen texto son programas o datos válidos. Por
+          ejemplo, una cadena entre comillas puede ser documentación en Python y
+          un documento completo en JSON. El diagnóstico depende de la gramática
+          seleccionada y de la posición del texto. Un archivo con extensión
+          desconocida recibe un aviso de omisión. Si contiene uno de los
+          lenguajes admitidos, puedes pegarlo en el editor y elegirlo en el
+          selector.
+        </p>
         <h2>Del archivo al parche</h2>
         <ol>
           <li>
@@ -120,8 +188,9 @@
             estructurales conservadores con el formateo. Por ejemplo, puede
             retirar una declaración local literal sin referencias visibles en un
             caso acotado. Conserva inicializadores con posibles efectos. Una
-            entrada con errores de sintaxis queda disponible para corrección
-            manual.
+            cabecera Python incompleta puede recibir una reparación localizada
+            que se vuelve a analizar. Los errores sin una reparación comprobada
+            se muestran para revisión manual.
           </li>
           <li>
             <strong>Segunda revisión.</strong> Cuando cambia el texto, el

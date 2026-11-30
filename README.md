@@ -14,7 +14,7 @@ Los motores y sus licencias se distribuyen en el mismo sitio. El código se proc
 
 ## Probar con código real
 
-1. Abre **Nuevo**, escribe el nombre con extensión y pega tu código. El selector del editor permite cambiar de lenguaje. También puedes cargar archivos o una carpeta.
+1. Pega código en el editor vacío. El análisis se actualiza tras una pausa. Para nombrar otro archivo, abre **Nuevo**. El selector del editor permite cambiar de lenguaje. También puedes cargar archivos o una carpeta.
 2. Selecciona **Analizar proyecto**. Una ubicación en **Hallazgos** selecciona el fragmento correspondiente del original.
 3. Consulta **Corrección** para revisar los cambios y lo que queda pendiente. Descarga el archivo o el parche completo. El JSON conserva el diagnóstico por archivo y la procedencia que el usuario haya documentado.
 4. Valida los cambios aceptados con las pruebas y el compilador de tu proyecto. La revisión estática trabaja por archivo. La cobertura de pruebas, las dependencias externas y los contratos de negocio requieren el entorno del proyecto.

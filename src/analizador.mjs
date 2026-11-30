@@ -1,5 +1,6 @@
 import { createTwoFilesPatch } from "./gramaticas.mjs";
 import { lenguajeDe, maxBytes } from "./archivos.mjs";
+import { repararCabecera } from "./entrada.mjs";
 import { estructura } from "./estructura.mjs";
 import { biome, ruff, java } from "./motores.mjs";
 
@@ -55,13 +56,32 @@ export async function analizar(ruta, original) {
         : "Biome";
   const inicial = await revisar(ruta, original, false);
   const local = estructura(ruta, original);
+  const reparacion =
+    idioma === "python" && inicial.invalido
+      ? repararCabecera(original, inicial.hallazgos)
+      : undefined;
   const hallazgos = combinar(inicial.hallazgos, local.hallazgos);
   let propuesta = original,
     pendientes = hallazgos,
     formato = false,
     nota = "";
-  if (!inicial.invalido && !local.hallazgos.some((h) => h.regla === "SIN-01")) {
-    const cambio = await revisar(ruta, local.codigo, true);
+  if (reparacion) {
+    const diagnostico = hallazgos.find((h) => h.regla === "invalid-syntax");
+    if (diagnostico)
+      Object.assign(diagnostico, {
+        mensaje: reparacion.mensaje,
+        accion: reparacion.accion,
+      });
+  }
+  if (
+    reparacion ||
+    (!inicial.invalido && !local.hallazgos.some((h) => h.regla === "SIN-01"))
+  ) {
+    const cambio = await revisar(
+      ruta,
+      reparacion?.codigo ?? local.codigo,
+      true,
+    );
     if (!cambio.invalido) {
       propuesta = cambio.codigo;
       if (
@@ -86,10 +106,21 @@ export async function analizar(ruta, original) {
       } else pendientes = combinar(fin.hallazgos, finalLocal.hallazgos);
     }
   }
+  const sintaxis = hallazgos.find((h) =>
+    ["SIN-01", "parse", "java/parse", "invalid-syntax"].includes(h.regla),
+  );
+  const estado = !original.trim()
+    ? "vacío"
+    : sintaxis && propuesta === original
+      ? "sintaxis inválida"
+      : reparacion && propuesta !== original
+        ? "sintaxis reparada"
+        : "analizado";
   return {
     ruta,
     idioma,
     motor,
+    estado,
     hallazgos,
     pendientes,
     original,

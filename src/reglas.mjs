@@ -148,6 +148,19 @@ export function inspeccionar(arbol, codigo, idioma) {
     return { desde: inicio, hasta: salto + 1 };
   }
   function revisar(n) {
+    if (
+      idioma === "python" &&
+      n.name === "RaiseStatement" &&
+      /^raise\s+NotImplementedError\s*\(\s*\)$/.test(txt(n))
+    ) {
+      registrar(
+        n,
+        "PY-IMPLEMENTAR",
+        "Calidad",
+        "La implementación sigue pendiente.",
+        "Escribe el cuerpo según los requisitos y prueba el resultado.",
+      );
+    }
     if (n.type.isError) {
       registrar(
         n,
@@ -163,6 +176,27 @@ export function inspeccionar(arbol, codigo, idioma) {
     if (idioma === "json" && n.name === "Object") claves(n);
     if (n.name === "BinaryExpression") {
       const h = hijos(n);
+      if (
+        idioma === "python" &&
+        n.parent?.name === "AssignStatement" &&
+        n.parent.lastChild?.from === n.from &&
+        h.length === 3 &&
+        txt(h[1]) === "+" &&
+        [h[0], h[2]].every(
+          (v) => v.name === "Number" && /^\d{1,100}$/.test(txt(v)),
+        ) &&
+        !txt(n).includes("#")
+      ) {
+        const suma = String(BigInt(txt(h[0])) + BigInt(txt(h[2])));
+        registrar(
+          n,
+          "PY-SUMA",
+          "Calidad",
+          "La suma de dos enteros literales se puede calcular aquí.",
+          "Sustituir la expresión por " + suma + ".",
+          suma,
+        );
+      }
       if (
         h.length === 3 &&
         ["/", "//", "%"].includes(txt(h[1])) &&

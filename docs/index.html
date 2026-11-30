@@ -60,13 +60,13 @@
           ><button id="subir">Cargar archivos</button
           ><button id="carpeta">Cargar carpeta</button>
         </div>
-        <input
-          id="ficheros"
+        <input id="ficheros" type="file" multiple hidden /><input
+          id="directorio"
           type="file"
           multiple
+          webkitdirectory
           hidden
-          accept=".js,.mjs,.cjs,.jsx,.ts,.mts,.cts,.tsx,.py,.java,.json"
-        /><input id="directorio" type="file" multiple webkitdirectory hidden />
+        />
       </section>
       <p id="aviso" role="status" class="estado" hidden></p>
       <div class="mesa">
@@ -139,6 +139,7 @@
             aria-labelledby="t-hallazgos"
             class="detalle"
           >
+            <p class="estado" role="status" id="validacion" hidden></p>
             <p class="sutil" id="herramienta" hidden></p>
             <div id="hallazgos"></div>
           </div>

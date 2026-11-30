@@ -14,6 +14,7 @@ let ruta,
   generacion = 0,
   ocupado = false,
   carga = 0;
+let esperaEdicion;
 let cancelarTrabajo,
   omisiones = [];
 const texto = (tag, valor, clase) => {
@@ -56,9 +57,14 @@ function mostrarArchivo(nombre) {
 }
 function metricas() {
   const codigo = proyecto.get(ruta).codigo;
+  if (codigo.length > maxBytes) {
+    el("lineas").textContent = "";
+    el("tamano").textContent = "Supera el límite de 192 KiB";
+    return;
+  }
   const cuenta = codigo.split(/\r\n?|\n/).length;
   el("lineas").textContent = Array.from(
-    { length: cuenta },
+    { length: Math.min(cuenta, 10000) },
     (_, i) => i + 1,
   ).join("\n");
   el("tamano").textContent =
@@ -136,18 +142,39 @@ function fichas(items, navegar = true) {
 function mostrarResultado() {
   const item = proyecto.get(ruta),
     r = item.resultado;
+  const diagnostico = r?.hallazgos.find((h) =>
+    ["SIN-01", "invalid-syntax", "parse", "java/parse"].includes(h.regla),
+  );
+  const explicacion =
+    r?.estado === "vacío"
+      ? "Entrada vacía. Pega código o carga un archivo para revisarlo."
+      : r?.estado === "sintaxis inválida"
+        ? "Error de sintaxis en " +
+          nombres[r.idioma] +
+          ", línea " +
+          diagnostico.linea +
+          ". Revisa el texto o selecciona el lenguaje que corresponde."
+        : r?.estado === "sintaxis reparada"
+          ? "Se encontró una definición incompleta. Abre Corrección para ver la propuesta y lo que falta implementar."
+          : "";
+  el("validacion").hidden = !explicacion;
+  el("validacion").textContent = explicacion;
   el("herramienta").hidden = !r;
   el("herramienta").textContent = r
     ? "Herramientas: " + r.motor + " · Revisión estructural de Código Claro"
     : "";
   el("resumen").textContent = r
-    ? cantidad(r.hallazgos.length, "hallazgo", "hallazgos")
+    ? r.estado === "vacío"
+      ? "Entrada vacía"
+      : cantidad(r.hallazgos.length, "hallazgo", "hallazgos")
     : "Sin analizar";
   const mensaje =
     item.error ||
     (ocupado
       ? "Analizando el proyecto…"
-      : "Analiza el proyecto para revisar este archivo.");
+      : item.codigo.trim()
+        ? "Preparando la revisión del texto…"
+        : "Pega tu código. La revisión comienza al dejar de escribir.");
   el("hallazgos").replaceChildren(
     ...(r?.hallazgos.length
       ? fichas(r.hallazgos)
@@ -165,7 +192,8 @@ function mostrarResultado() {
         ]),
   );
   const cambios = r && r.original !== r.propuesta;
-  el("opciones-cambio").hidden = !r || (!cambios && !!r.pendientes.length);
+  el("opciones-cambio").hidden =
+    !r || r.estado === "vacío" || (!cambios && !!r.pendientes.length);
   el("descargar-codigo").textContent = cambios
     ? "Descargar código corregido"
     : "Descargar código revisado";
@@ -223,6 +251,7 @@ function resumenProyecto() {
   el("analizar").disabled = ocupado;
 }
 function detener() {
+  clearTimeout(esperaEdicion);
   generacion++;
   cancelarTrabajo?.();
   ocupado = false;
@@ -259,16 +288,18 @@ function procesar(datos) {
     trabajador.postMessage(datos);
   });
 }
-async function analizarProyecto() {
+async function analizarProyecto(soloPendientes = false) {
   detener();
   const turno = generacion;
   ocupado = true;
   for (const item of proyecto.values()) {
+    if (soloPendientes && item.resultado) continue;
     item.resultado = null;
     item.error = "";
   }
   mostrarResultado();
   for (const [nombre, item] of proyecto) {
+    if (soloPendientes && item.resultado) continue;
     try {
       const resultado = await procesar({ ruta: nombre, codigo: item.codigo });
       if (turno !== generacion) return;
@@ -283,7 +314,19 @@ async function analizarProyecto() {
   ocupado = false;
   mostrarResultado();
 }
+function programarRevision() {
+  clearTimeout(esperaEdicion);
+  esperaEdicion = setTimeout(() => analizarProyecto(true), 500);
+}
+function entradaVacia() {
+  return (
+    proyecto.size === 1 &&
+    !!proyecto.values().next().value?.inicial &&
+    !proyecto.values().next().value.codigo
+  );
+}
 function quitarDemoInicial() {
+  if (entradaVacia()) proyecto.clear();
   if (proyecto.size === 1 && proyecto.get(ejemplos[0].ruta)?.ejemplo)
     proyecto.delete(ejemplos[0].ruta);
 }
@@ -309,13 +352,16 @@ async function cargar(lista) {
   for (const f of lista) {
     const nombre = f.webkitRelativePath || f.name;
     let razon = "";
-    if (omitir(nombre) || !lenguajeDe(nombre))
-      razon = "ruta o extensión excluida";
+    if (omitir(nombre)) razon = "ruta excluida";
+    else if (!lenguajeDe(nombre))
+      razon =
+        "extensión sin analizador. Si es texto fuente, pégalo y selecciona su lenguaje";
     else if (/[\u0000-\u001f\u007f]/u.test(nombre))
       razon = "nombre no compatible";
     else if (
       nuevos.has(nombre) ||
       (proyecto.has(nombre) &&
+        !entradaVacia() &&
         !(
           proyecto.size === 1 &&
           nombre === ejemplos[0].ruta &&
@@ -328,7 +374,8 @@ async function cargar(lista) {
       proyecto.size +
         nuevos.size -
         Number(
-          proyecto.size === 1 && !!proyecto.get(ejemplos[0].ruta)?.ejemplo,
+          entradaVacia() ||
+            (proyecto.size === 1 && !!proyecto.get(ejemplos[0].ruta)?.ejemplo),
         ) >=
       maxArchivos
     )
@@ -389,6 +436,7 @@ el("informe").onclick = () => {
         ? {
             idioma: r.idioma,
             motor: r.motor,
+            estado: r.estado,
             hallazgos: r.hallazgos,
             pendientes: r.pendientes,
             formato: r.formato,
@@ -429,6 +477,26 @@ el("codigo").oninput = () => {
   detener();
   const item = proyecto.get(ruta);
   const valor = el("codigo").value;
+  if (item.inicial) {
+    const prefijo = valor.trimStart();
+    const ext = /^(?:async\s+)?def\s+|^from\s+[\w.]+\s+import\b/.test(prefijo)
+      ? "py"
+      : /^(?:export\s+)?(?:function|const|let|var)\s+/.test(prefijo)
+        ? "js"
+        : /^(?:public\s+)?(?:final\s+)?class\s+\w+\s*\{/.test(prefijo)
+          ? "java"
+          : null;
+    const nombre = ext && "entrada." + ext;
+    if (nombre && nombre !== ruta && !proyecto.has(nombre)) {
+      proyecto.delete(ruta);
+      proyecto.set(nombre, item);
+      const opcion = el("archivos").selectedOptions[0];
+      opcion.value = nombre;
+      opcion.textContent = nombre;
+      ruta = nombre;
+      el("idioma").value = lenguajeDe(nombre);
+    }
+  }
   const soloCRLF =
     item.codigo.includes("\r\n") && !/(^|[^\r])\n/.test(item.codigo);
   item.codigo = soloCRLF ? valor.replaceAll("\n", "\r\n") : valor;
@@ -437,11 +505,12 @@ el("codigo").oninput = () => {
   item.error = "";
   metricas();
   mostrarResultado();
+  programarRevision();
 };
 el("codigo").onscroll = () => {
   el("lineas").scrollTop = el("codigo").scrollTop;
 };
-el("analizar").onclick = analizarProyecto;
+el("analizar").onclick = () => analizarProyecto();
 const extensiones = {
   javascript: "js",
   jsx: "jsx",
@@ -471,9 +540,11 @@ el("idioma").onchange = () => {
   item.resultado = null;
   item.error = "";
   item.ejemplo = false;
+  item.inicial = false;
   proyecto.delete(ruta);
   proyecto.set(nombre, item);
   mostrarArchivo(nombre);
+  programarRevision();
   aviso(
     "Archivo preparado para analizar como " + nombres[lenguajeDe(nombre)] + ".",
   );
@@ -558,9 +629,9 @@ for (const [i, t] of tabs.entries()) {
   };
 }
 const solicitado = new URLSearchParams(location.search).get("ejemplo");
-ejemplo(
-  Math.max(
-    0,
-    ejemplos.findIndex((e) => e.ruta === solicitado),
-  ),
-);
+const ejemploSolicitado = ejemplos.findIndex((e) => e.ruta === solicitado);
+if (ejemploSolicitado >= 0) ejemplo(ejemploSolicitado);
+else {
+  proyecto.set("entrada.py", { ...archivo(""), inicial: true });
+  mostrarArchivo("entrada.py");
+}

@@ -17,6 +17,26 @@ function buscar(codigo, idioma) {
   if (idioma !== "json" && !codigo.trim()) return [];
   const arbol = gramaticas.get(idioma).parse(codigo);
   const hallazgos = inspeccionar(arbol, codigo, idioma);
+  // Un identificador aislado es sintaxis válida en varios lenguajes. Indicar
+  // la falta de contexto sin diagnosticarlo como una infracción sintáctica.
+  const raiz = arbol.topNode,
+    expr = raiz.firstChild;
+  if (
+    expr?.name === "ExpressionStatement" &&
+    !expr.nextSibling &&
+    expr.firstChild?.name === "VariableName" &&
+    /^[\p{L}_$][\p{L}\p{M}\p{N}_$]*;?$/u.test(codigo.trim())
+  ) {
+    hallazgos.push({
+      regla: "ENTRADA-01",
+      tipo: "Revisión",
+      mensaje: "Solo se recibió un nombre aislado.",
+      accion:
+        "Si querías analizar un programa, pega también la asignación, llamada o definición que utiliza este nombre.",
+      desde: expr.from,
+      hasta: expr.to,
+    });
+  }
   if (idioma === "json" && !hallazgos.some((h) => h.regla === "SIN-01")) {
     try {
       JSON.parse(codigo);
