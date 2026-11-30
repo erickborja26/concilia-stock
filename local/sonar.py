@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
@@ -35,7 +35,7 @@ def esperar_servidor():
         try:
             if consultar("system/status").get("status") == "UP":
                 return
-        except (URLError, TimeoutError, ValueError):
+        except (OSError, ValueError):
             pass
         time.sleep(3)
     raise RuntimeError("SonarQube aún no responde. Revisa Docker y los registros con el comando registros.")
