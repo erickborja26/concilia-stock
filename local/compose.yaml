@@ -1,0 +1,34 @@
+name: codigo-claro-local
+services:
+  sonarqube:
+    image: sonarqube:26.11.0.134175-community
+    ports:
+      - "127.0.0.1:9000:9000"
+    ulimits:
+      nofile: {soft: 131072, hard: 131072}
+      nproc: 8192
+    volumes:
+      - datos:/opt/sonarqube/data
+      - extensiones:/opt/sonarqube/extensions
+      - registros:/opt/sonarqube/logs
+  scanner:
+    image: sonarsource/sonar-scanner-cli:12.2.0.4256_8.1.0
+    profiles: [analisis]
+    working_dir: /usr/src
+    environment:
+      SONAR_HOST_URL: http://sonarqube:9000
+      SONAR_USER_HOME: /tmp/sonar-home
+    volumes:
+      - type: bind
+        source: ${CC_FUENTES:-./ejemplo}
+        target: /usr/src
+        read_only: true
+      - type: bind
+        source: ${CC_META:-./ejemplo}
+        target: /tmp/cc-meta
+        read_only: ${CC_META_LECTURA:-true}
+      - ./scanner.properties:/opt/cc-scanner.properties:ro
+volumes:
+  datos:
+  extensiones:
+  registros:

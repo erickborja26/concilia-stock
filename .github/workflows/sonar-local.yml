@@ -1,0 +1,46 @@
+name: Verificar SonarQube desde el ZIP
+on:
+  push:
+    branches: [main, comprobar/sonar-local]
+    paths: ['local/**', '.github/workflows/sonar-local.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  zip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Extraer la distribución y arrancar SonarQube
+        run: |
+          git archive -o "$RUNNER_TEMP/codigo-claro.zip" HEAD
+          mkdir "$RUNNER_TEMP/kit"
+          unzip -q "$RUNNER_TEMP/codigo-claro.zip" -d "$RUNNER_TEMP/kit"
+          cd "$RUNNER_TEMP/kit"
+          if (( $(sysctl -n vm.max_map_count) < 524288 )); then sudo sysctl -w vm.max_map_count=524288; fi
+          if (( $(sysctl -n fs.file-max) < 131072 )); then sudo sysctl -w fs.file-max=131072; fi
+          python3 local/sonar.py iniciar
+      - name: Probar el ejemplo tal como se distribuye
+        run: |
+          cd "$RUNNER_TEMP/kit"
+          api=http://127.0.0.1:9000/api
+          clave="$(openssl rand -hex 24)Aa1!"
+          echo "::add-mask::$clave"
+          curl -fsS -u admin:admin -X POST "$api/users/change_password" -d login=admin -d previousPassword=admin --data-urlencode "password=$clave"
+          curl -fsS -u "admin:$clave" -X POST "$api/projects/create" -d project=codigo-claro-demo -d name=Demostracion -d visibility=private >/dev/null
+          token=$(curl -fsS -u "admin:$clave" -X POST "$api/user_tokens/generate" -d name=verificacion | jq -er .token)
+          echo "::add-mask::$token"
+          rc=0
+          SONAR_TOKEN="$token" python3 local/sonar.py analizar || rc=$?
+          test "$rc" -le 1
+          jq -e '.proyecto=="codigo-claro-demo" and (.analisis|length>0) and (.qualityGate.status|length>0)' informes-sonar/*.json
+          curl -fsS -u "admin:$clave" "$api/measures/component?component=codigo-claro-demo&metricKeys=ncloc" | jq -e '.component.measures[0].value|tonumber|select(.>0)'
+          curl -fsS -u "admin:$clave" "$api/issues/search?componentKeys=codigo-claro-demo&resolved=false" | jq '[.issues[]|{rule,line}]'
+      - name: Apagar la instancia
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/kit"
+          python3 local/sonar.py detener
