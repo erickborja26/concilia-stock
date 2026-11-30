@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1e3130" />
+    <title>Metodología · Código Claro</title>
+    <link rel="icon" href="icono.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilos.css" />
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al contenido</a>
+    <header>
+      <div class="envoltura cabecera">
+        <a class="marca" href="./"
+          ><span class="simbolo" aria-hidden="true">‹/›</span>Código Claro</a
+        >
+        <nav aria-label="Principal">
+          <a href="./">Analizador</a
+          ><a href="articulo.html" aria-current="page">Metodología</a
+          ><a href="https://github.com/erickborja26/concilia-stock"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main class="envoltura articulo" id="contenido">
+      <h1>Metodología del laboratorio</h1>
+      <p class="bajada">
+        Un procedimiento repetible para revisar proyectos de distintos dominios
+        y justificar cada cambio con evidencia.
+      </p>
+      <h2>1. Documentar la procedencia</h2>
+      <p>
+        El responsable selecciona el archivo y registra su declaración en
+        <strong>Procedencia IA</strong>. Si hubo asistencia, identifica la
+        herramienta, la función afectada, el prompt y qué aceptó o rechazó.
+        Vincula el commit o el historial de edición si está disponible. Si falta
+        información, conserva la categoría «indeterminada». Los nombres, los
+        comentarios y el estilo admiten múltiples explicaciones. Una declaración
+        sin respaldo sigue siendo una declaración.
+      </p>
+      <details open>
+        <summary>Prompt para revisar procedencia</summary>
+        <blockquote>
+          Actúa como revisor de procedencia. Recibirás el archivo o diff, la
+          declaración del autor y las evidencias disponibles. Extrae por archivo
+          la herramienta declarada, el alcance, el respaldo verificable y la
+          decisión humana. Distingue asistencia declarada, ausencia de
+          asistencia declarada y procedencia indeterminada. Si falta respaldo,
+          indica qué falta. Formula una pregunta sobre una decisión concreta que
+          el autor pueda explicar. Omite inferencias basadas en el estilo.
+        </blockquote>
+        <p>
+          Este prompt pide evidencia rastreable y explicita cómo tratar la
+          incertidumbre. Registra la respuesta y la decisión del responsable
+          junto al código.
+        </p>
+      </details>
+      <h2>2. Verificar errores y riesgos</h2>
+      <p>
+        El motor elige la gramática por extensión y analiza el árbol sintáctico
+        con Lezer. Cada hallazgo incluye la regla, la línea y la columna. Una
+        sintaxis inválida bloquea la propuesta. JSON recibe además validación
+        estricta. Las reglas señalan, entre otros casos, un divisor literal
+        cero, claves JSON repetidas, valores mutables predeterminados en Python,
+        la devolución inmediata de una variable sin inicializar en Java o
+        JavaScript y algunos usos de evaluación dinámica, asignación de HTML o
+        ejecución de procesos.
+      </p>
+      <details>
+        <summary>Prompt para diseñar pruebas</summary>
+        <blockquote>
+          Recibirás el requisito, el lenguaje, el diff y los hallazgos del
+          analizador. Para cada hallazgo indica regla y ubicación, precondición,
+          comportamiento esperado y una corrección defensiva. Diseña una prueba
+          normal, una de límite y una de entrada inválida con resultados
+          esperados. Distingue las pruebas propuestas de las ejecutadas. Señala
+          qué sigue sin verificar y qué decisión de negocio necesita
+          confirmación.
+        </blockquote>
+        <p>
+          Comparar salidas esperadas y observadas permite descubrir fallos
+          lógicos que el análisis estático no puede observar. Ejecuta en el
+          entorno del proyecto sus pruebas de confianza, compilación y controles
+          de dependencias según el stack. Conserva el comando, la versión y el
+          resultado.
+        </p>
+      </details>
+      <h2>3. Corregir malas prácticas</h2>
+      <p>
+        El análisis identifica condicionales que repiten una comparación
+        booleana, variables locales sin otra referencia visible, capturas vacías
+        o generales e igualdad con conversión implícita. La corrección
+        automática simplifica comparaciones inequívocas y aplica Prettier a
+        JavaScript, JSX, TypeScript, TSX y JSON cuando es compatible. En Java y
+        Python solo aplica las transformaciones estructurales admitidas. También
+        puede retirar una declaración local sin usos en JavaScript o Java cuando
+        ocupa una línea propia, tiene un inicializador literal admitido y
+        precede inmediatamente a un retorno. El motor vuelve a analizar el texto
+        propuesto antes de presentarlo.
+      </p>
+      <details>
+        <summary>Prompt para refactorizar y validar</summary>
+        <blockquote>
+          Actúa como revisor de mantenimiento. Recibirás el código, su contrato,
+          los hallazgos y las pruebas disponibles. Propón el diff mínimo que
+          conserve la API y los resultados observables. Para cada edición
+          vincula la regla, la ubicación y una prueba de regresión. Señala
+          posibles efectos de inicializadores, accesos por reflexión o
+          decisiones pendientes. Si no hay evidencia suficiente para borrar o
+          cambiar comportamiento, deja el hallazgo para revisión humana.
+        </blockquote>
+        <p>
+          Vincular cada edición a un contrato y a una prueba ayuda a evitar que
+          una limpieza elimine efectos necesarios. Compara la pestaña Corrección
+          con el original y descarga el parche o el archivo propuesto.
+        </p>
+      </details>
+      <h2>Reproducir y evaluar</h2>
+      <ol>
+        <li>
+          Selecciona <strong>calificaciones.js</strong> en Ejemplos. El
+          condicional de <code>aprueba</code> se puede simplificar. El motor
+          también retira la variable sin uso <code>curso</code>. La igualdad en
+          <code>coincide</code> queda para decisión del responsable. Comprueba
+          los tres hallazgos iniciales y el único pendiente.
+        </li>
+        <li>
+          Abre <strong>agenda.py</strong> para probar otro dominio. El
+          condicional de <code>sin_reserva</code> se simplifica. El valor
+          compartido de <code>invitados</code> requiere decidir el
+          comportamiento esperado entre llamadas.
+        </li>
+        <li>
+          Carga tus propios archivos o carpeta. Exporta el informe JSON y el
+          parche. Compara por archivo el número de hallazgos antes y después,
+          los corregidos y los pendientes por regla. Calcula el porcentaje de
+          pruebas aprobadas sobre las ejecutadas y registra las omisiones por
+          separado.
+        </li>
+        <li>
+          Antes de integrar, confirma el comportamiento con las pruebas del
+          proyecto, revisa los hallazgos de seguridad, documenta las excepciones
+          aceptadas y registra la decisión de procedencia. Una revisión estática
+          sin avisos solo describe la cobertura de las reglas activas.
+        </li>
+      </ol>
+      <p>
+        Los prompts se ejecutan manualmente en la herramienta de IA que elija el
+        equipo. El analizador web procesa los archivos localmente y su motor
+        funciona sin servicios de IA, ejecución del código cargado ni envío de
+        las fuentes a terceros.
+      </p>
+      <p><a href="./">Volver al analizador</a></p>
+    </main>
+    <footer>
+      <div class="envoltura pie">
+        <span>Código Claro · Laboratorio de calidad de software</span
+        ><a href="motor/LICENCIAS.txt">Licencias del motor</a>
+      </div>
+    </footer>
+  </body>
+</html>

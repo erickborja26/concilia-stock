@@ -1,0 +1,159 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { applyPatch } from "diff";
+import { analizar } from "../src/analizador.mjs";
+import { ejemplos } from "../docs/ejemplos.mjs";
+import { lenguajeDe, omitir } from "../src/archivos.mjs";
+
+for (const [i, [iniciales, pendientes]] of [
+  [3, 1],
+  [2, 1],
+  [2, 0],
+  [1, 1],
+].entries()) {
+  test("Ejemplo de laboratorio: " + ejemplos[i].ruta, async () => {
+    const { ruta, codigo } = ejemplos[i],
+      r = await analizar(ruta, codigo);
+    assert.equal(r.hallazgos.length, iniciales);
+    assert.equal(r.pendientes.length, pendientes);
+    assert.equal(applyPatch(codigo, r.parche), r.propuesta);
+    assert.equal((await analizar(ruta, r.propuesta)).parche, "");
+    assert.equal(r.nota, "");
+  });
+}
+
+test("conserva los resultados conocidos de aprobación en los límites", async () => {
+  // Solo se importa el ejemplo fijo mantenido en este repositorio.
+  const ejemplo = ejemplos[0],
+    r = await analizar(ejemplo.ruta, ejemplo.codigo);
+  for (const codigo of [ejemplo.codigo, r.propuesta]) {
+    const modulo = await import(
+      "data:text/javascript," + encodeURIComponent(codigo)
+    );
+    assert.deepEqual([10, 11, 12].map(modulo.aprueba), [false, true, true]);
+    assert.equal(modulo.coincide("11", 11), true);
+  }
+});
+
+test("reglas de sintaxis bloquean la propuesta aunque haya otros hallazgos", async () => {
+  for (const [ruta, codigo] of [
+    ["m.js", "function ("],
+    ["m.java", "class A {"],
+    ["m.py", "def f(:\n"],
+    ["m.json", '{"a":1,}'],
+  ]) {
+    const r = await analizar(ruta, codigo);
+    assert(
+      r.hallazgos.some((h) => h.regla === "SIN-01"),
+      ruta,
+    );
+    assert.equal(r.propuesta, codigo);
+  }
+});
+test("alcance local: una captura, un componente JSX y la evaluación dinámica conservan sus variables", async () => {
+  for (const [ruta, codigo] of [
+    ["m.js", "function f(){\n const a=1;\n return () => a;\n}"],
+    ["m.jsx", 'function f(){\n const Icon="span";\n return <Icon/>;\n}'],
+    ["m.js", 'function f(){\n const a=1;\n return eval("a");\n}'],
+    [
+      "m.js",
+      String.raw`function f(){
+ const dato=1;
+ return d\u0061to;
+}`,
+    ],
+  ]) {
+    const r = await analizar(ruta, codigo);
+    assert(r.propuesta.includes("const "), ruta);
+  }
+});
+test("un inicializador con efectos y el comentario de una declaración se conservan", async () => {
+  for (const declaracion of [
+    "const tmp = registrar();",
+    "const tmp = 1; // motivo",
+    "const tmp = /* conservar */ 1;",
+  ]) {
+    const r = await analizar(
+      "m.js",
+      "function f(){\n  " + declaracion + "\n  return 2;\n}\n",
+    );
+    assert(r.propuesta.includes("const tmp"));
+    assert(r.hallazgos.some((h) => h.regla === "CAL-02" && !h.automatica));
+  }
+});
+test("las comparaciones encadenadas y la igualdad sobrecargable en Python no se simplifican", async () => {
+  for (const expr of ["a < b is None", "a == b"]) {
+    const codigo = "def f(a,b):\n    return True if " + expr + " else False\n";
+    assert.equal((await analizar("m.py", codigo)).propuesta, codigo);
+  }
+});
+test("una clave repetida se reconoce a pesar de los escapes y conserva ambos valores", async () => {
+  const codigo = String.raw`{"x":1,"\u0078":9007199254740993,"b":{"x":2}}`;
+  const r = await analizar("m.json", codigo);
+  assert.equal(r.hallazgos.filter((h) => h.regla === "ERR-02").length, 1);
+  assert(r.propuesta.includes("9007199254740993"));
+  assert(r.propuesta.includes("\\u0078"));
+});
+test("sintaxis de TypeScript y TSX", async () => {
+  for (const [ruta, codigo] of [
+    ["x.ts", "export const ok=(x:number)=>x>2?true:false"],
+    ["x.tsx", "const V=(x:{n:number})=><b>{x.n>0?true:false}</b>"],
+  ]) {
+    const r = await analizar(ruta, codigo);
+    assert.equal(r.hallazgos[0].regla, "CAL-01");
+    assert.equal(r.pendientes.length, 0);
+    assert.equal(r.nota, "");
+  }
+});
+test("riesgos están localizados en nodos de código, sin interpretar texto ni comentarios", async () => {
+  const codigo =
+    '// eval(foo)\r\nconst t = "dato.innerHTML = valor";\r\neval(entrada);\r\ncontenedor.innerHTML = texto;\r\n';
+  const r = await analizar("x.js", codigo);
+  assert.deepEqual(
+    r.hallazgos.map((h) => [h.regla, h.linea, h.columna]),
+    [
+      ["SEG-01", 3, 1],
+      ["SEG-02", 4, 1],
+    ],
+  );
+  assert.equal(r.pendientes.length, 2);
+  assert.equal(
+    (await analizar("x.py", "exec(texto)")).hallazgos[0].regla,
+    "SEG-01",
+  );
+  assert.equal(
+    (
+      await analizar(
+        "X.java",
+        "class X { void x(String dato) throws Exception { Runtime.getRuntime().exec(dato); } }",
+      )
+    ).hallazgos[0].regla,
+    "SEG-03",
+  );
+});
+test("divide por cero, variable devuelta sin inicializar y captura vacía", async () => {
+  const casos = [
+    ["x.py", "resultado=2//0", "ERR-01"],
+    ["x.java", "class X { int x(){ int n; return n; } }", "ERR-04"],
+    ["x.js", "function x(){let n; return n;}", "ERR-04"],
+    ["x.js", "try {f()} catch(e) {}", "CAL-04"],
+  ];
+  for (const [ruta, codigo, regla] of casos)
+    assert(
+      (await analizar(ruta, codigo)).hallazgos.some((h) => h.regla === regla),
+      ruta,
+    );
+});
+test("entradas vacías, límites, extensiones y exclusiones", async () => {
+  assert.deepEqual((await analizar("m.py", "")).hallazgos, []);
+  assert(
+    (await analizar("m.json", "")).hallazgos.some((h) => h.regla === "SIN-01"),
+  );
+  await assert.rejects(analizar("m.rs", ""), /Extensión/);
+  await assert.rejects(analizar("m.js", "\0"), /texto/);
+  await assert.rejects(analizar("m.js", "ñ".repeat(100000)), /192/);
+  assert(!lenguajeDe("js"));
+  assert.equal(lenguajeDe("lib/X.TSX"), "tsx");
+  assert(omitir("p/node_modules/a.js"));
+  assert(!omitir("p/src/a.js"));
+});

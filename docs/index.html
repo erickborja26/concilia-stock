@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#1e3130" />
+    <meta
+      name="description"
+      content="Analiza proyectos de software, revisa hallazgos y descarga correcciones de código directamente en tu navegador."
+    />
+    <title>Código Claro · Analizador de código</title>
+    <link rel="icon" href="icono.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilos.css" />
+  </head>
+  <body>
+    <a class="salto" href="#contenido">Saltar al analizador</a>
+    <header>
+      <div class="envoltura cabecera">
+        <a class="marca" href="./"
+          ><span class="simbolo" aria-hidden="true">‹/›</span>Código Claro</a
+        >
+        <nav aria-label="Principal">
+          <a aria-current="page" href="./">Analizador</a
+          ><a href="articulo.html">Metodología</a
+          ><a href="https://github.com/erickborja26/concilia-stock"
+            >GitHub ↗</a
+          >
+        </nav>
+      </div>
+    </header>
+    <main id="contenido" class="envoltura">
+      <div class="intro">
+        <div>
+          <h1>Analizador de código</h1>
+          <p>
+            Revisa errores, riesgos y malas prácticas. Compara la propuesta con
+            tu código original.
+          </p>
+        </div>
+        <span class="local"><i></i> Análisis local</span>
+      </div>
+      <noscript>Activa JavaScript para usar el analizador.</noscript>
+      <section class="bandeja" aria-label="Archivos del proyecto">
+        <div class="grupo">
+          <label class="subtitulo" for="archivos">Proyecto</label
+          ><select id="archivos" aria-label="Archivo activo"></select
+          ><button id="nuevo" class="ligero">＋ Nuevo</button
+          ><button
+            id="quitar"
+            class="ligero"
+            title="Quitar el archivo activo del proyecto"
+            aria-label="Quitar el archivo activo"
+          >
+            Quitar
+          </button>
+        </div>
+        <div class="grupo cargar">
+          <select id="ejemplos" aria-label="Abrir un ejemplo">
+            <option value="">Ejemplos…</option></select
+          ><button id="subir">Cargar archivos</button
+          ><button id="carpeta">Cargar carpeta</button>
+        </div>
+        <input
+          id="ficheros"
+          type="file"
+          multiple
+          hidden
+          accept=".js,.mjs,.cjs,.jsx,.ts,.mts,.cts,.tsx,.py,.java,.json"
+        /><input id="directorio" type="file" multiple webkitdirectory hidden />
+      </section>
+      <p id="aviso" role="status" class="estado" hidden></p>
+      <div class="mesa">
+        <section class="panel entrada" aria-labelledby="titulo-editor">
+          <div class="panel-cab">
+            <div>
+              <span class="icono" aria-hidden="true">〈〉</span>
+              <h2 id="titulo-editor">Código original</h2>
+            </div>
+            <span class="pastilla" id="idioma"></span>
+          </div>
+          <div class="editor">
+            <div class="lineas" id="lineas" aria-hidden="true"></div>
+            <textarea
+              id="codigo"
+              aria-label="Código fuente del archivo activo"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              wrap="off"
+              placeholder="Pega tu código aquí…"
+            ></textarea>
+          </div>
+          <div class="editor-pie">
+            <span id="tamano"></span
+            ><button class="primario" id="analizar">
+              <span aria-hidden="true">▶</span> Analizar proyecto
+            </button>
+          </div>
+        </section>
+        <section class="panel resultados" aria-labelledby="titulo-resultado">
+          <div class="panel-cab">
+            <div>
+              <span class="icono" aria-hidden="true">≡</span>
+              <h2 id="titulo-resultado">Revisión</h2>
+            </div>
+            <span id="resumen" class="pastilla"></span>
+          </div>
+          <div class="pestanas" role="tablist" aria-label="Detalle de revisión">
+            <button
+              role="tab"
+              id="t-hallazgos"
+              aria-selected="true"
+              aria-controls="p-hallazgos"
+            >
+              Hallazgos</button
+            ><button
+              role="tab"
+              id="t-cambios"
+              aria-selected="false"
+              aria-controls="p-cambios"
+              tabindex="-1"
+            >
+              Corrección</button
+            ><button
+              role="tab"
+              id="t-origen"
+              aria-selected="false"
+              aria-controls="p-origen"
+              tabindex="-1"
+            >
+              Procedencia IA
+            </button>
+          </div>
+          <div
+            role="tabpanel"
+            id="p-hallazgos"
+            aria-labelledby="t-hallazgos"
+            class="detalle"
+          >
+            <div id="hallazgos"></div>
+          </div>
+          <div
+            role="tabpanel"
+            id="p-cambios"
+            aria-labelledby="t-cambios"
+            class="detalle"
+            hidden
+          >
+            <p id="balance"></p>
+            <div id="opciones-cambio" hidden>
+              <label for="vista">Vista</label>
+              <select id="vista">
+                <option value="diff">Diferencias</option>
+                <option value="codigo">Código corregido</option>
+              </select>
+              <pre id="propuesta"></pre>
+              <button id="descargar-codigo">Descargar código corregido</button>
+            </div>
+            <div id="pendientes"></div>
+          </div>
+          <div
+            role="tabpanel"
+            id="p-origen"
+            aria-labelledby="t-origen"
+            class="detalle"
+            hidden
+          >
+            <p>
+              Registra quién intervino en este archivo y la evidencia
+              disponible. El estilo por sí solo no permite determinar la
+              autoría.
+            </p>
+            <label for="origen">Declaración del responsable</label
+            ><select id="origen">
+              <option value="indeterminada">Procedencia indeterminada</option>
+              <option value="asistida">Asistencia de IA declarada</option>
+              <option value="sin-asistencia">Sin asistencia declarada</option>
+            </select>
+            <label for="evidencia">Evidencia y alcance</label
+            ><textarea
+              id="evidencia"
+              rows="3"
+              placeholder="Por ejemplo, commit, prompt utilizado, función afectada y decisión del revisor."
+            ></textarea>
+            <p class="sutil">
+              La declaración y su respaldo se incluyen en el informe
+              descargable.
+            </p>
+          </div>
+        </section>
+      </div>
+      <section class="informe" aria-label="Resultados del proyecto">
+        <div>
+          <h2>Informe del proyecto</h2>
+          <p id="estado-proyecto" aria-live="polite">Preparando el ejemplo…</p>
+        </div>
+        <div class="grupo">
+          <button id="parche" disabled>Descargar parche</button
+          ><button id="informe" disabled>Descargar informe JSON</button>
+        </div>
+      </section>
+      <p class="alcance">
+        Admite JavaScript, JSX, TypeScript, TSX, Python, Java y JSON. Hasta 64
+        archivos de texto UTF-8 de 192 KiB cada uno. El código se procesa en
+        este navegador.
+      </p>
+    </main>
+    <footer>
+      <div class="envoltura pie">
+        <span>Código Claro · Laboratorio de calidad de software</span
+        ><a href="articulo.html">Consultar reglas y metodología ↗</a>
+      </div>
+    </footer>
+    <dialog id="dialogo">
+      <form id="crear">
+        <h2>Nuevo archivo</h2>
+        <label for="nombre">Nombre con extensión</label
+        ><input id="nombre" required value="ejemplo.js" autocomplete="off" />
+        <p id="error-nombre" role="alert"></p>
+        <div class="grupo">
+          <button type="button" id="cancelar">Cancelar</button
+          ><button class="primario">Crear archivo</button>
+        </div>
+      </form>
+    </dialog>
+    <script type="module" src="app.mjs"></script>
+  </body>
+</html>
