@@ -38,11 +38,11 @@ token=$("${api[@]}" -u "admin:$clave" -X POST "$host/api/user_tokens/generate" \
     --data-urlencode "projectKey=$proyecto" | jq -er .token)
 if [[ "${GITHUB_ACTIONS:-}" == true ]]; then printf '::add-mask::%s\n' "$token"; fi
 
-# El scanner observa el checkout como un proyecto completo dentro del contenedor.
+# La imagen usa /tmp/.scannerwork. El runner conserva el informe en su carpeta .scannerwork.
 rc_scan=0
 SONAR_TOKEN="$token" docker run --rm --network host --user "$(id -u):$(id -g)" \
     -e SONAR_TOKEN -e "SONAR_HOST_URL=$host" -e SONAR_USER_HOME=/tmp/sonar-home \
-    -v "$PWD:/usr/src:ro" -v "$PWD/.scannerwork:/usr/src/.scannerwork:rw" \
+    -v "$PWD:/usr/src:ro" -v "$PWD/.scannerwork:/tmp/.scannerwork:rw" \
     -w /usr/src "$scanner" || rc_scan=$?
 
 if [[ ! -s .scannerwork/report-task.txt ]]; then
